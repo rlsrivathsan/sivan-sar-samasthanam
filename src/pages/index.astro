@@ -1,17 +1,248 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DutyCard from '../components/DutyCard.astro';
 
+const dutyOrder = ['temple-duty', 'nature-duty', 'ancestral-duty'];
+const duties = (await getCollection('duties')).sort((a, b) => {
+	return dutyOrder.indexOf(a.id) - dutyOrder.indexOf(b.id);
+});
+
+const mapsUrl = 'https://maps.app.goo.gl/bv4LyWEk1ZGqbSTR6';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Sri Sivansar Samasthanam">
+	<header class="banner">
+		<img
+			class="banner-image"
+			src="/images/sivan-sar.jpg"
+			alt="Sadguru Sri Sivan SAR"
+		/>
+		<div class="banner-content">
+			<h1>Sri Sivansar Samasthanam</h1>
+			<p>
+				Sivan SAR Samasthanam is a non-profit, entirely volunteer driven initiative and
+				strongly encourages all to seek His blessings by taking part in what we see as
+				fundamental duties of his disciples to our Dharma, as exhorted by our SAR.
+			</p>
+			<a class="banner-button" href={mapsUrl}>OUR LOCATION</a>
+		</div>
+	</header>
+
+	<main>
+		<section class="intro">
+			<h2>Sivan SAR Samasthanam</h2>
+			<p>
+				With the blessings of Sadguru Sri Sivan SAR, the Sivan SAR Samasthanam is rising
+				at Thiruvengadu in Tamil Nadu. This sacred space is created by devotees whose
+				lives were transformed by SAR, and it stands as a place where all disciples come
+				together in harmony (Samam) to uphold the Dharmic values he taught in
+				<em>Yeni Padigalil Mandhargal</em>. The Samasthanam offers a serene opportunity
+				to reflect on SAR’s life and teachings, beyond all personal identities.
+				Construction began with the auspicious Bhoomi Pooja, and the consecration is
+				expected to be completed in 2026.
+			</p>
+		</section>
+
+		<section class="duties-section">
+			<h2>Sacred Duties of Human Life as Revealed by Sivan SAR</h2>
+			<div class="duties">
+				{duties.map((duty) => (
+					<DutyCard
+						title={duty.data.title}
+						image={duty.data.image}
+						items={duty.data.items}
+					/>
+				))}
+			</div>
+		</section>
+
+		<section class="blueprint">
+			<img
+				class="blueprint-image"
+				src="/images/sss.jpg"
+				alt="Design blueprint of Sri SAR Samasthanam"
+			/>
+			<div class="blueprint-content">
+				<h2>Design Blueprint of Sri SAR Samasthanam</h2>
+				<p>Sivan SAR Samasthanam</p>
+			</div>
+		</section>
+
+		<section class="about">
+			<h2>About Sivan SAR</h2>
+			<p>
+				Sivan SAR (Sadasivam alias Saachu/Sachu) is the Poorvashrama younger brother of
+				Kanchi Mahaperiyava.
+			</p>
+		</section>
+	</main>
+
+	<section class="banner banner-footer">
+		<img
+			class="banner-image"
+			src="/images/sivan-sar.jpg"
+			alt="Sadguru Sri Sivan SAR"
+		/>
+		<div class="banner-content">
+			<h2>Sivan SAR Samasthanam</h2>
+			<p>
+				As we always say: This is our Samasthanam for our SAR. May we unite in harmony
+				and work towards the well-being of this universe.
+			</p>
+		</div>
+	</section>
+
+	<footer>
+		<p>
+			<a href="tel:+917598281555">(+91) 75982 81555</a>
+		</p>
+		<p>
+			<a href={mapsUrl}>FIND US ON MAPS</a>
+		</p>
+	</footer>
+</BaseLayout>
+
+<style>
+	:global(body) {
+		margin: 0;
+		font-family: system-ui, sans-serif;
+		line-height: 1.6;
+		color: #1a1a1a;
+		background: #fff;
+	}
+
+	.banner {
+		position: relative;
+		min-height: 80vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+		color: #fff;
+		text-align: center;
+	}
+
+	.banner-footer {
+		min-height: 55vh;
+	}
+
+	.banner-image {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: brightness(0.55) sepia(0.25);
+	}
+
+	.banner-content {
+		position: relative;
+		z-index: 1;
+		max-width: 44rem;
+		padding: 4rem 1.25rem;
+	}
+
+	.banner h1,
+	.banner h2 {
+		margin: 0 0 1rem;
+		font-size: clamp(2rem, 5vw, 3.25rem);
+		font-weight: 700;
+	}
+
+	.banner p {
+		margin: 0 auto 1.5rem;
+	}
+
+	.banner-button {
+		display: inline-block;
+		padding: 0.7rem 1.5rem;
+		border: 1px solid #fff;
+		color: #fff;
+		text-decoration: none;
+		letter-spacing: 0.08em;
+		font-size: 0.85rem;
+	}
+
+	.intro,
+	.duties-section,
+	.about {
+		max-width: 52rem;
+		margin: 0 auto;
+		padding: 3.5rem 1.25rem;
+		text-align: center;
+		background: #fff;
+		color: #1a1a1a;
+	}
+
+	.duties-section {
+		max-width: 68rem;
+		padding-top: 0;
+	}
+
+	.intro h2,
+	.duties-section h2,
+	.about h2 {
+		margin: 0 0 1.25rem;
+		font-size: clamp(1.6rem, 3vw, 2.1rem);
+	}
+
+	.intro::after {
+		content: '';
+		display: block;
+		width: 4rem;
+		height: 1px;
+		margin: 2.5rem auto 0;
+		background: #bbb;
+	}
+
+	.duties {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		gap: 2rem;
+		margin-top: 1.5rem;
+		text-align: left;
+	}
+
+	.blueprint {
+		position: relative;
+		min-height: 70vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+		color: #fff;
+		text-align: center;
+	}
+
+	.blueprint-image {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: brightness(0.45);
+	}
+
+	.blueprint-content {
+		position: relative;
+		z-index: 1;
+		padding: 4rem 1.25rem;
+	}
+
+	.blueprint h2 {
+		margin: 0 0 0.75rem;
+		font-size: clamp(1.6rem, 3vw, 2.4rem);
+	}
+
+	footer {
+		text-align: center;
+		padding: 2.5rem 1.25rem 3rem;
+		background: #fff;
+		color: #1a1a1a;
+	}
+
+	footer a {
+		color: inherit;
+	}
+</style>
