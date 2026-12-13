@@ -1,0 +1,201 @@
+/*
+ * Design tokens and base styles. Palette is taken from the trust's posters:
+ * kumkum maroon, temple gold, vilvam green on a palm-leaf cream.
+ */
+:root {
+	--maroon: #6b1d1d;
+	--maroon-deep: #4a1212;
+	--gold: #c9973a;
+	--gold-soft: #e9cf8f;
+	--saffron: #d9782b; /* decorative only (icons, ornaments) */
+	--saffron-text: #9c4a12; /* saffron for text: ≥4.5:1 on all cream backgrounds (WCAG AA) */
+	--green: #24502f;
+	--cream: #fbf5e8;
+	--cream-deep: #f3e6c8;
+	--ink: #2b1d14;
+	--muted: #6e5a48;
+
+	--font-display: 'Marcellus', 'Noto Serif Tamil', Georgia, serif;
+	--font-ta: 'Noto Serif Tamil', 'Latha', 'Tamil Sangam MN', serif;
+	--font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Tamil', sans-serif;
+
+	--radius: 0.9rem;
+	--shadow: 0 10px 30px -12px rgb(74 18 18 / 0.35);
+	--wrap: 72rem;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+	scroll-padding-top: 4.5rem; /* keep anchored headings clear of the sticky header */
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-body);
+	line-height: 1.65;
+	color: var(--ink);
+	background: var(--cream);
+	-webkit-font-smoothing: antialiased;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+
+a {
+	color: var(--maroon);
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--font-display);
+	font-weight: 400;
+	line-height: 1.2;
+	color: var(--maroon-deep);
+	margin: 0 0 0.75rem;
+}
+
+h2 {
+	font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+[lang='ta'] {
+	font-family: var(--font-ta);
+}
+
+.wrap {
+	width: min(100% - 2.5rem, var(--wrap));
+	margin-inline: auto;
+}
+
+section {
+	padding-block: clamp(3.5rem, 8vw, 6rem);
+}
+
+/* Small Tamil kicker above section headings */
+.kicker {
+	display: block;
+	font-family: var(--font-ta);
+	color: var(--saffron-text);
+	font-size: 1rem;
+	margin-bottom: 0.35rem;
+}
+
+.section-head {
+	text-align: center;
+	max-width: 46rem;
+	margin: 0 auto 2.75rem;
+}
+
+.section-head p {
+	color: var(--muted);
+	margin: 0;
+}
+
+/* Ornamental divider: ◆ between two gold rules */
+.divider {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	justify-content: center;
+	color: var(--gold);
+	margin: 1rem auto 0;
+}
+
+.divider::before,
+.divider::after {
+	content: '';
+	width: 3.5rem;
+	height: 1px;
+	background: currentColor;
+}
+
+/* Buttons */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.8rem 1.4rem;
+	border-radius: 999px;
+	font-weight: 600;
+	font-size: 0.95rem;
+	text-decoration: none;
+	border: 1.5px solid transparent;
+	cursor: pointer;
+	transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.btn:hover {
+	transform: translateY(-1px);
+}
+
+.btn:focus-visible,
+a:focus-visible,
+button:focus-visible {
+	outline: 3px solid var(--gold);
+	outline-offset: 3px;
+}
+
+.btn-primary {
+	background: var(--maroon);
+	color: #fff;
+}
+
+.btn-primary:hover {
+	background: var(--maroon-deep);
+}
+
+.btn-gold {
+	background: linear-gradient(180deg, #e2b75a, var(--gold));
+	color: var(--maroon-deep);
+}
+
+.btn-whatsapp {
+	background: #1f7a3f;
+	color: #fff;
+}
+
+.btn-outline {
+	border-color: currentColor;
+	color: var(--maroon);
+	background: transparent;
+}
+
+.btn-light {
+	border-color: rgb(255 255 255 / 0.8);
+	color: #fff;
+	background: rgb(255 255 255 / 0.08);
+}
+
+.btn svg {
+	width: 1.15em;
+	height: 1.15em;
+	flex: none;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	.btn {
+		transition: none;
+	}
+}

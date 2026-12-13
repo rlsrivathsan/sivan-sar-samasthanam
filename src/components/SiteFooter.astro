@@ -1,0 +1,174 @@
+---
+/**
+ * Site footer (address, contact, visit links) plus the sticky phone action bar.
+ * Shared by the home page and the server-rendered story pages.
+ */
+import Icon from './Icon.astro';
+import { site, formatPhone, telLink, waLink, messages } from '../data/site';
+---
+
+<footer class="site-footer" id="contact">
+	<div class="wrap footer-grid">
+		<div>
+			<p class="f-title" lang="ta">{site.nameTa}</p>
+			<p class="f-sub">{site.name}, {site.place}</p>
+			<p>
+				{site.address.street},<br />
+				{site.address.locality} – {site.address.postalCode}, {site.address.region}
+			</p>
+		</div>
+		<div>
+			<p class="f-head">Contact</p>
+			<ul>
+				{site.phones.map((p) => <li><a href={telLink(p)}><Icon name="phone" /> {formatPhone(p)}</a></li>)}
+				<li>
+					<a href={waLink(messages.enquiry)} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp us</a>
+				</li>
+			</ul>
+		</div>
+		<div>
+			<p class="f-head">Visit</p>
+			<ul>
+				<li><a href={site.mapsUrl} target="_blank" rel="noopener"><Icon name="map" /> Find us on Google Maps</a></li>
+				<li><a href="/kumbabishekam.ics"><Icon name="calendar" /> Kumbabishekam in your calendar</a></li>
+			</ul>
+		</div>
+	</div>
+	<p class="wrap f-bottom">
+		<span lang="ta">சதாசிவம் · {site.taglineTa}</span>
+		<span>© <span data-year>{new Date().getFullYear()}</span> {site.name}</span>
+	</p>
+</footer>
+
+<!-- Sticky mobile action bar: contribution is always one tap away. -->
+<nav class="mobile-bar" aria-label="Quick actions">
+	<a href={telLink(site.phones[0])}><Icon name="phone" /> Call</a>
+	<a href={waLink(messages.enquiry)} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+	<a href="/#contribute" class="accent"><Icon name="heart" /> Contribute</a>
+</nav>
+
+<script>
+	// Keep the copyright year current between rebuilds.
+	document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())));
+</script>
+
+<style>
+	/* ---------- Footer ---------- */
+	.site-footer {
+		background: #2a0d0b;
+		color: #e5d3b6;
+		padding: 3.5rem 0 6rem; /* bottom space clears the mobile action bar */
+		font-size: 0.95rem;
+	}
+
+	.footer-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: 2rem;
+	}
+
+	.site-footer p {
+		margin: 0 0 0.5rem;
+	}
+
+	.f-title {
+		font-family: var(--font-ta);
+		font-size: 1.2rem;
+		color: var(--gold-soft);
+	}
+
+	.f-sub {
+		font-family: var(--font-display);
+	}
+
+	.f-head {
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+		font-size: 0.78rem;
+		color: var(--gold);
+	}
+
+	.site-footer ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	.site-footer a {
+		color: #f7ecdb;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	/* Taller tap targets for the contact and visit links on phones */
+	.site-footer ul a {
+		padding-block: 0.35rem;
+	}
+
+	.site-footer ul {
+		gap: 0.15rem;
+	}
+
+	.site-footer a:hover {
+		color: var(--gold-soft);
+	}
+
+	.site-footer :global(svg) {
+		width: 1.05rem;
+		height: 1.05rem;
+		color: var(--gold);
+	}
+
+	.site-footer .f-bottom {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem;
+		border-top: 1px solid rgb(233 207 143 / 0.2);
+		margin: 2.5rem auto 0; /* restore .wrap centring overridden by .site-footer p */
+		padding-top: 1.25rem;
+		font-size: 0.85rem;
+		color: #b9a284;
+	}
+
+	/* ---------- Mobile quick-action bar ---------- */
+	.mobile-bar {
+		display: none;
+	}
+
+	@media (max-width: 48rem) {
+		.mobile-bar {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			position: fixed;
+			inset: auto 0 0;
+			z-index: 40;
+			background: var(--maroon-deep);
+			border-top: 1px solid var(--gold);
+			padding-bottom: env(safe-area-inset-bottom);
+		}
+		.mobile-bar a {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.15rem;
+			padding: 0.55rem 0;
+			color: #f7ecdb;
+			text-decoration: none;
+			font-size: 0.75rem;
+		}
+		.mobile-bar a.accent {
+			background: var(--gold);
+			color: var(--maroon-deep);
+			font-weight: 700;
+		}
+		.mobile-bar :global(svg) {
+			width: 1.3rem;
+			height: 1.3rem;
+		}
+	}
+</style>

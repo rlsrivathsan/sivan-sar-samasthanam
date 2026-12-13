@@ -1,19 +1,104 @@
 ---
+/**
+ * Page shell: SEO + social-share tags, structured data, fonts and global CSS.
+ * Open Graph uses the Kumbabishekam invitation so links forwarded on
+ * WhatsApp/Facebook show the invitation as the preview card.
+ */
+import { getImage } from 'astro:assets';
+// Self-hosted fonts: bundled with the site, only the Latin/Tamil subsets a page uses are downloaded.
+import '@fontsource/marcellus/400.css';
+import '@fontsource/noto-serif-tamil/400.css';
+import '@fontsource/noto-serif-tamil/600.css';
+import '../styles/global.css';
+import { site, kumbabishekam } from '../data/site';
+import invitation from '../assets/posters/kumbabishekam-invitation.jpg';
+import logo from '../assets/brand/logo.png';
+
 interface Props {
 	title: string;
+	description?: string;
+	/** Set false on pages (e.g. 404) that should not carry event JSON-LD. */
+	structuredData?: boolean;
+	/** Overrides for the PHP-rendered story shell, which fills these in per request. */
+	canonical?: string;
+	ogImage?: string;
 }
 
-const { title } = Astro.props;
+const { title, description = site.description, structuredData = true } = Astro.props;
+
+const canonical = Astro.props.canonical ?? new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = await getImage({ src: invitation, width: Math.min(1200, invitation.width), format: 'jpg', quality: 80 });
+const ogImageUrl = Astro.props.ogImage ?? new URL(ogImage.src, Astro.site ?? site.url).href;
+const logoImage = await getImage({ src: logo, width: 320, format: 'png' });
+
+const addressLd = {
+	'@type': 'PostalAddress',
+	streetAddress: site.address.street,
+	addressLocality: site.address.locality,
+	addressRegion: site.address.region,
+	postalCode: site.address.postalCode,
+	addressCountry: site.address.country,
+};
+
+// Organization + Event structured data → eligible for Google event rich results.
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': ['NGO', 'PlaceOfWorship'],
+			'@id': `${site.url}/#org`,
+			name: site.name,
+			alternateName: site.nameTa,
+			url: site.url,
+			logo: new URL(logoImage.src, site.url).href,
+			telephone: site.phones.map((p) => `+${p}`),
+			address: addressLd,
+			hasMap: site.mapsUrl,
+		},
+		{
+			'@type': 'Event',
+			name: `${kumbabishekam.title} — ${site.name}, ${site.place}`,
+			startDate: kumbabishekam.start,
+			endDate: kumbabishekam.end,
+			eventStatus: 'https://schema.org/EventScheduled',
+			eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+			image: [ogImageUrl],
+			description: `Maha Kumbabishekam of ${site.name}. ${kumbabishekam.dateLabel}, ${kumbabishekam.timeLabel}. All devotees are invited with their families.`,
+			location: { '@type': 'Place', name: site.name, address: addressLd },
+			organizer: { '@id': `${site.url}/#org` },
+			isAccessibleForFree: true,
+		},
+	],
+};
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<meta name="theme-color" content="#6b1d1d" />
+
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+		<!-- Social share preview (WhatsApp, Facebook, X) -->
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={site.name} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={ogImageUrl} />
+		<meta property="og:image:alt" content={Astro.props.ogImage ? title : 'Maha Kumbabishekam invitation'} />
+		<meta property="og:locale" content="en_IN" />
+		<meta property="og:locale:alternate" content="ta_IN" />
+		<meta name="twitter:card" content="summary_large_image" />
+
+		{structuredData && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+		<meta name="generator" content={Astro.generator} />
 	</head>
 	<body>
 		<slot />

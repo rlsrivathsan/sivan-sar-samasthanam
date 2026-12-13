@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title={`Page not found — ${site.name}`} structuredData={false}>
+	<Header />
+	<main class="nf">
+		<p lang="ta">{site.taglineTa}</p>
+		<h1>This page could not be found</h1>
+		<a class="btn btn-primary" href="/">Return to {site.name}</a>
+	</main>
+	<SiteFooter />
+</BaseLayout>
+
+<style>
+	.nf {
+		min-height: 60vh;
+		display: grid;
+		place-content: center;
+		text-align: center;
+		gap: 1rem;
+		padding: 2rem;
+	}
+
+	.nf p {
+		color: var(--saffron-text);
+		margin: 0;
+	}
+</style>

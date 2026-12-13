@@ -1,0 +1,145 @@
+---
+/**
+ * Compact card for one yajna on the home page; opens its own page with all kainkaryams.
+ */
+import { Picture } from 'astro:assets';
+import type { Yajna } from '../data/yajnas';
+
+interface Props {
+	yajna: Yajna;
+}
+
+const { yajna } = Astro.props;
+const n = yajna.kainkaryams.length;
+const preview = yajna.kainkaryams.slice(0, 3).map((k) => k.name).join(' · ');
+---
+
+<a class="yajna-card" href={`/kainkaryams/${yajna.id}/`}>
+	{
+		yajna.art ? (
+			<Picture
+				src={yajna.art.image}
+				alt={yajna.art.alt}
+				widths={[320, 480, 640]}
+				sizes="(max-width: 40rem) 6rem, 14rem"
+				formats={['avif', 'webp']}
+				loading="lazy"
+			/>
+		) : (
+			<span class="motif" aria-hidden="true">ॐ</span>
+		)
+	}
+	<span class="body">
+		<span class="ta" lang="ta">{yajna.titleTa}</span>
+		<span class="title">{yajna.title}</span>
+		<span class="duty">{yajna.duty}</span>
+		<span class="preview">{preview}</span>
+		<span class="more">{n} kainkaryam{n > 1 ? 's' : ''} →</span>
+	</span>
+</a>
+
+<style>
+	.yajna-card {
+		display: flex;
+		flex-direction: column;
+		background: #fff;
+		border: 1px solid var(--cream-deep);
+		border-radius: var(--radius);
+		overflow: hidden;
+		box-shadow: var(--shadow);
+		text-decoration: none;
+		color: inherit;
+		transition: transform 0.2s ease;
+	}
+
+	.yajna-card:hover {
+		transform: translateY(-3px);
+	}
+
+	.yajna-card :global(picture) {
+		display: contents; /* let the img itself be the flex item */
+	}
+
+	.yajna-card :global(img),
+	.motif {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+	}
+
+	.motif {
+		display: grid;
+		place-items: center;
+		font-size: 3rem;
+		color: var(--gold-soft);
+		background:
+			radial-gradient(circle at 50% 35%, rgb(201 151 58 / 0.35), transparent 60%),
+			linear-gradient(160deg, var(--maroon-deep), var(--maroon));
+	}
+
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		padding: 0.9rem 1rem 1.1rem;
+		flex: 1;
+	}
+
+	.ta {
+		font-family: var(--font-ta);
+		color: var(--maroon);
+		font-weight: 600;
+		font-size: 1.05rem;
+	}
+
+	.title {
+		font-family: var(--font-display);
+		font-size: 1.35rem;
+		color: var(--maroon-deep);
+		line-height: 1.2;
+	}
+
+	.duty {
+		font-size: 0.85rem;
+		color: var(--saffron-text);
+		font-weight: 600;
+	}
+
+	.preview {
+		font-size: 0.88rem;
+		color: var(--muted);
+		margin-top: 0.3rem;
+	}
+
+	.more {
+		margin-top: auto;
+		padding-top: 0.6rem;
+		font-weight: 700;
+		color: var(--green);
+		font-size: 0.9rem;
+	}
+
+	/* Phones: image beside the text so five cards stay short. */
+	@media (max-width: 40rem) {
+		.yajna-card {
+			flex-direction: row;
+		}
+		.yajna-card :global(img),
+		.motif {
+			width: 6.5rem;
+			aspect-ratio: auto;
+			align-self: stretch;
+			flex: none;
+			font-size: 2rem;
+		}
+		.preview {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.yajna-card {
+			transition: none;
+		}
+	}
+</style>

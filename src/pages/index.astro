@@ -1,248 +1,374 @@
 ---
-import { getCollection } from 'astro:content';
+/**
+ * Home page. Section order follows the visitor's journey:
+ * Kumbabishekam hero (most urgent) → invitation details → the Samasthanam →
+ * five yajnas (each opens its own page) → seva updates → how to contribute →
+ * posters to share → about Sivan SAR → contact.
+ * Content lives in src/data/*; components only handle presentation.
+ */
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import DutyCard from '../components/DutyCard.astro';
+import Header from '../components/Header.astro';
+import Kumbabishekam from '../components/Kumbabishekam.astro';
+import Hero from '../components/Hero.astro';
+import YajnaCard from '../components/YajnaCard.astro';
+import ContributeSteps from '../components/ContributeSteps.astro';
+import PosterCard from '../components/PosterCard.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Icon from '../components/Icon.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 
-const dutyOrder = ['temple-duty', 'nature-duty', 'ancestral-duty'];
-const duties = (await getCollection('duties')).sort((a, b) => {
-	return dutyOrder.indexOf(a.id) - dutyOrder.indexOf(b.id);
-});
+import { site, kumbabishekam, waShare } from '../data/site';
+import { yajnas } from '../data/yajnas';
+import { posters } from '../data/posters';
 
-const mapsUrl = 'https://maps.app.goo.gl/bv4LyWEk1ZGqbSTR6';
+import '../styles/stories.css';
+import blueprint from '../assets/art/blueprint.jpg';
+
+const kainkaryamCount = yajnas.reduce((n, y) => n + y.kainkaryams.length, 0);
+
+const stats = [
+	{ value: '~700', label: 'Kudil shrines built for Vaanam Paartha Lingams', ta: 'குடில் ஆலயங்கள்' },
+	{ value: '₹1,000', label: 'Plants 4 Maha Vilvam saplings at your native Sivalayam', ta: 'மஹா வில்வம்' },
+	{ value: String(kainkaryamCount), label: 'Kainkaryams across the five sacred duties', ta: 'கைங்கர்யங்கள்' },
+];
+
+const shareSite = `🙏 ${site.nameTa}, ${site.placeTa}\n${kumbabishekam.titleTa} — ${kumbabishekam.dateLabel}\nTake part in kainkaryams for the Pancha Maha Yajnas:\n${site.url}`;
 ---
 
-<BaseLayout title="Sri Sivansar Samasthanam">
-	<header class="banner">
-		<img
-			class="banner-image"
-			src="/images/sivan-sar.jpg"
-			alt="Sadguru Sri Sivan SAR"
-		/>
-		<div class="banner-content">
-			<h1>Sri Sivansar Samasthanam</h1>
-			<p>
-				Sivan SAR Samasthanam is a non-profit, entirely volunteer driven initiative and
-				strongly encourages all to seek His blessings by taking part in what we see as
-				fundamental duties of his disciples to our Dharma, as exhorted by our SAR.
-			</p>
-			<a class="banner-button" href={mapsUrl}>OUR LOCATION</a>
-		</div>
-	</header>
+<BaseLayout title={`${site.name}, ${site.place} — Maha Kumbabishekam 11 Feb 2027 & Kainkaryams`}>
+	<a class="visually-hidden" href="#main">Skip to content</a>
 
-	<main>
-		<section class="intro">
-			<h2>Sivan SAR Samasthanam</h2>
-			<p>
-				With the blessings of Sadguru Sri Sivan SAR, the Sivan SAR Samasthanam is rising
-				at Thiruvengadu in Tamil Nadu. This sacred space is created by devotees whose
-				lives were transformed by SAR, and it stands as a place where all disciples come
-				together in harmony (Samam) to uphold the Dharmic values he taught in
-				<em>Yeni Padigalil Mandhargal</em>. The Samasthanam offers a serene opportunity
-				to reflect on SAR’s life and teachings, beyond all personal identities.
-				Construction began with the auspicious Bhoomi Pooja, and the consecration is
-				expected to be completed in 2026.
-			</p>
-		</section>
+	<Header />
 
-		<section class="duties-section">
-			<h2>Sacred Duties of Human Life as Revealed by Sivan SAR</h2>
-			<div class="duties">
-				{duties.map((duty) => (
-					<DutyCard
-						title={duty.data.title}
-						image={duty.data.image}
-						items={duty.data.items}
+	<main id="main">
+		<Hero />
+
+		<Kumbabishekam />
+
+		<section class="samasthanam" id="samasthanam">
+			<div class="wrap split">
+				<div>
+					<span class="kicker" lang="ta">சமஸ்தானம்</span>
+					<h2>A home for all of SAR's disciples</h2>
+					<p>
+						As a token of gratitude from the lives touched by their Sadguru Sri Sivan SAR, and with His
+						abundant blessings, Sivan SAR Samasthanam rises at {site.place}, a village in Sirkazhi taluk of
+						Mayiladuthurai district, Tamil Nadu.
+					</p>
+					<p>
+						The Samasthanam will be a <em>sthanam</em> (place) where all His disciples work together
+						in <em>Samam</em> (harmonious equality) for the Dharmic causes SAR propagated through His magnum
+						opus, <em>Yenipadigalil Maanthargal</em>. Here we, as disciples, get a humble yet divine opportunity to
+						contemplate His life and teachings, setting aside every other identity of ours.
+					</p>
+					<p>
+						Construction began with the auspicious Bhoomi Pooja, and the consecration — the Maha
+						Kumbabishekam — will be performed on <strong>{kumbabishekam.dateLabel}</strong>.
+					</p>
+				</div>
+				<figure class="blueprint">
+					<Picture
+						src={blueprint}
+						alt="Architectural elevation of Sri Sivan SAR Samasthanam with its vimanam and pillared mandapam"
+						widths={[480, 800, 1200]}
+						sizes="(max-width: 56rem) 92vw, 34rem"
+						formats={['avif', 'webp']}
+						loading="lazy"
 					/>
-				))}
+					<figcaption>Design blueprint of the Samasthanam</figcaption>
+				</figure>
+			</div>
+
+			<ul class="wrap stats" aria-label="Seva at a glance">
+				{
+					stats.map((s) => (
+						<li>
+							<strong>{s.value}</strong>
+							<span lang="ta">{s.ta}</span>
+							<span>{s.label}</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="kainkaryams" id="kainkaryams">
+			<div class="wrap">
+				<header class="section-head">
+					<span class="kicker" lang="ta">பஞ்ச மஹா யஜ்ஞம்</span>
+					<h2>The Five Sacred Duties of Human Life, as Revealed by Sivan SAR</h2>
+					<p>
+						Sivan SAR Samasthanam focuses on performing the duties of a human being, as taught to us by Him
+						— to sacred knowledge, to the Devas, to our ancestors, to fellow human beings and to all living
+						creatures. Open a yajna to see its kainkaryams and tap <strong>Take part</strong> to message us on
+						WhatsApp about the seva you wish to support.
+					</p>
+					<div class="divider">◆</div>
+				</header>
+
+				<div class="yajna-grid">
+					{yajnas.map((y) => <YajnaCard yajna={y} />)}
+				</div>
 			</div>
 		</section>
 
-		<section class="blueprint">
-			<img
-				class="blueprint-image"
-				src="/images/sss.jpg"
-				alt="Design blueprint of Sri SAR Samasthanam"
-			/>
-			<div class="blueprint-content">
-				<h2>Design Blueprint of Sri SAR Samasthanam</h2>
-				<p>Sivan SAR Samasthanam</p>
+		<!--
+			Latest seva updates: photo folders added by volunteers in Hostinger File Manager (no rebuild needed).
+			Hidden until the PHP feed answers, so the page looks complete even without it.
+		-->
+		<section class="updates" id="updates" hidden>
+			<div class="wrap">
+				<header class="section-head">
+					<span class="kicker" lang="ta">சேவை செய்திகள்</span>
+					<h2>Latest seva updates</h2>
+					<p>Photos and news from kainkaryams completed with your support.</p>
+				</header>
+				<div class="story-grid" data-updates></div>
+				<p class="updates-more"><a class="btn btn-outline" href="/stories/">See all updates</a></p>
 			</div>
 		</section>
 
-		<section class="about">
-			<h2>About Sivan SAR</h2>
-			<p>
-				Sivan SAR (Sadasivam alias Saachu/Sachu) is the Poorvashrama younger brother of
-				Kanchi Mahaperiyava.
-			</p>
+		<ContributeSteps />
+
+		<section class="posters-section" id="posters">
+			<div class="wrap">
+				<header class="section-head">
+					<span class="kicker" lang="ta">அறிவிப்புகள்</span>
+					<h2>Posters to share</h2>
+					<p>Open any poster to save it or forward it to your family and temple WhatsApp groups.</p>
+				</header>
+				<div class="gallery">
+					{posters.map((p) => <PosterCard poster={p} anchor />)}
+				</div>
+				<p class="share-site">
+					<a class="btn btn-whatsapp" href={waShare(shareSite)} target="_blank" rel="noopener">
+						<Icon name="whatsapp" /> Share this website on WhatsApp
+					</a>
+				</p>
+			</div>
+		</section>
+
+		<section class="about" id="about">
+			<div class="wrap narrow">
+				<span class="kicker" lang="ta">சத்குரு ஸ்ரீ சிவன் ஸார்</span>
+				<h2>About Sivan SAR</h2>
+				<p>
+					Sivan SAR (Sadasivam, fondly called Saachu or Sachu) was the younger brother of Kanchi
+					Mahaperiyava in His Poorvashrama, before Mahaperiyava took sanyasa. His teachings, gathered
+					in <em>Yenipadigalil Maanthargal</em>, show the five duties every human owes — to sacred knowledge, to
+					the Devas, to our ancestors, to fellow human beings and to all living creatures.
+				</p>
+				<p>
+					Sivan SAR Samasthanam is a non-profit, entirely volunteer-driven initiative. We strongly encourage
+					all to seek His blessings by taking part in what we see as the fundamental duties of His disciples
+					to our Dharma, as exhorted by our SAR.
+				</p>
+				<blockquote>
+					<p>
+						<span class="say">As we always say:</span> This is our Samasthanam for our SAR. May we unite in harmony and work towards the well-being of
+						this universe.
+					</p>
+					<footer lang="ta">லோகா ஸமஸ்தா ஸுகினோ பவந்து</footer>
+				</blockquote>
+			</div>
 		</section>
 	</main>
 
-	<section class="banner banner-footer">
-		<img
-			class="banner-image"
-			src="/images/sivan-sar.jpg"
-			alt="Sadguru Sri Sivan SAR"
-		/>
-		<div class="banner-content">
-			<h2>Sivan SAR Samasthanam</h2>
-			<p>
-				As we always say: This is our Samasthanam for our SAR. May we unite in harmony
-				and work towards the well-being of this universe.
-			</p>
-		</div>
-	</section>
+	<SiteFooter />
 
-	<footer>
-		<p>
-			<a href="tel:+917598281555">(+91) 75982 81555</a>
-		</p>
-		<p>
-			<a href={mapsUrl}>FIND US ON MAPS</a>
-		</p>
-	</footer>
+	<script>
+		// Fill "Latest seva updates" from the PHP feed. Text is set via textContent (never innerHTML).
+		const section = document.getElementById('updates');
+		const grid = section?.querySelector('[data-updates]');
+		fetch('/stories/?format=json&limit=3')
+			.then((r) => (r.ok ? r.json() : []))
+			.then((items: Array<Record<string, string | null>>) => {
+				if (!section || !grid || !Array.isArray(items) || !items.length) return;
+				const el = (tag: string, cls?: string, text?: string | null) => {
+					const n = document.createElement(tag);
+					if (cls) n.className = cls;
+					if (text) n.textContent = text;
+					return n;
+				};
+				for (const it of items) {
+					const card = el('a', 'story-card') as HTMLAnchorElement;
+					card.href = it.url ?? '/stories/';
+					if (it.thumb) {
+						const img = el('img') as HTMLImageElement;
+						img.src = it.thumb;
+						img.alt = it.alt ?? '';
+						img.loading = 'lazy';
+						img.width = 640;
+						img.height = 480;
+						card.append(img);
+					} else card.append(el('span', 'noimg', 'ॐ'));
+					const body = el('span', 'body');
+					const meta = el('span', 'story-meta');
+					if (it.tag) meta.append(el('span', 'story-tag', it.tag));
+					meta.append(el('span', undefined, it.date));
+					const h = el('h3', undefined, it.title);
+					h.lang = it.lang ?? 'en';
+					body.append(meta, h);
+					if (it.excerpt) {
+						const p = el('p', undefined, it.excerpt);
+						p.lang = it.lang ?? 'en';
+						body.append(p);
+					}
+					card.append(body);
+					grid.append(card);
+				}
+				section.hidden = false;
+			})
+			.catch(() => {});
+	</script>
+
+	<Lightbox />
 </BaseLayout>
 
 <style>
-	:global(body) {
-		margin: 0;
-		font-family: system-ui, sans-serif;
-		line-height: 1.6;
-		color: #1a1a1a;
-		background: #fff;
-	}
-
-	.banner {
-		position: relative;
-		min-height: 80vh;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		overflow: hidden;
-		color: #fff;
-		text-align: center;
-	}
-
-	.banner-footer {
-		min-height: 55vh;
-	}
-
-	.banner-image {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		filter: brightness(0.55) sepia(0.25);
-	}
-
-	.banner-content {
-		position: relative;
-		z-index: 1;
-		max-width: 44rem;
-		padding: 4rem 1.25rem;
-	}
-
-	.banner h1,
-	.banner h2 {
-		margin: 0 0 1rem;
-		font-size: clamp(2rem, 5vw, 3.25rem);
-		font-weight: 700;
-	}
-
-	.banner p {
-		margin: 0 auto 1.5rem;
-	}
-
-	.banner-button {
-		display: inline-block;
-		padding: 0.7rem 1.5rem;
-		border: 1px solid #fff;
-		color: #fff;
-		text-decoration: none;
-		letter-spacing: 0.08em;
-		font-size: 0.85rem;
-	}
-
-	.intro,
-	.duties-section,
-	.about {
-		max-width: 52rem;
-		margin: 0 auto;
-		padding: 3.5rem 1.25rem;
-		text-align: center;
-		background: #fff;
-		color: #1a1a1a;
-	}
-
-	.duties-section {
-		max-width: 68rem;
-		padding-top: 0;
-	}
-
-	.intro h2,
-	.duties-section h2,
-	.about h2 {
-		margin: 0 0 1.25rem;
-		font-size: clamp(1.6rem, 3vw, 2.1rem);
-	}
-
-	.intro::after {
-		content: '';
-		display: block;
-		width: 4rem;
-		height: 1px;
-		margin: 2.5rem auto 0;
-		background: #bbb;
-	}
-
-	.duties {
+	/* ---------- Samasthanam ---------- */
+	.split {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-		gap: 2rem;
-		margin-top: 1.5rem;
-		text-align: left;
+		grid-template-columns: 1fr minmax(0, 34rem);
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: center;
 	}
 
 	.blueprint {
-		position: relative;
-		min-height: 70vh;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		overflow: hidden;
-		color: #fff;
-		text-align: center;
-	}
-
-	.blueprint-image {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		filter: brightness(0.45);
-	}
-
-	.blueprint-content {
-		position: relative;
-		z-index: 1;
-		padding: 4rem 1.25rem;
-	}
-
-	.blueprint h2 {
-		margin: 0 0 0.75rem;
-		font-size: clamp(1.6rem, 3vw, 2.4rem);
-	}
-
-	footer {
-		text-align: center;
-		padding: 2.5rem 1.25rem 3rem;
+		margin: 0;
 		background: #fff;
-		color: #1a1a1a;
+		padding: 1rem;
+		border-radius: var(--radius);
+		box-shadow: var(--shadow);
+		border: 1px solid var(--cream-deep);
 	}
 
-	footer a {
-		color: inherit;
+	.blueprint figcaption {
+		text-align: center;
+		color: var(--muted);
+		font-size: 0.85rem;
+		margin-top: 0.5rem;
+	}
+
+	.stats {
+		list-style: none;
+		padding: 0;
+		margin-top: 3.5rem;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: 1rem;
+	}
+
+	.stats li {
+		background: var(--maroon);
+		color: #f7ecdb;
+		border-radius: var(--radius);
+		padding: 1.4rem;
+		display: flex;
+		flex-direction: column;
+		text-align: center;
+	}
+
+	.stats strong {
+		font-family: var(--font-body); /* Marcellus digits are ambiguous */
+		font-weight: 700;
+		font-size: 2.4rem;
+		color: var(--gold-soft);
+		line-height: 1.1;
+	}
+
+	.stats [lang='ta'] {
+		color: #fff;
+		margin-bottom: 0.25rem;
+	}
+
+	.stats span:last-child {
+		font-size: 0.9rem;
+	}
+
+	/* ---------- Kainkaryams ---------- */
+	.kainkaryams {
+		background: #fffaf0;
+		border-block: 1px solid var(--cream-deep);
+	}
+
+	.yajna-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+		gap: 1.1rem;
+	}
+
+	@media (max-width: 40rem) {
+		.yajna-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	/* ---------- Latest seva updates ---------- */
+	.updates-more {
+		text-align: center;
+		margin: 2rem 0 0;
+	}
+
+	/* ---------- Posters ---------- */
+	.gallery {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); /* 7 posters → 4 + 3 on desktop */
+		gap: 1.25rem;
+	}
+
+	.share-site {
+		text-align: center;
+		margin: 2.5rem 0 0;
+	}
+
+	/* ---------- About ---------- */
+	.about {
+		background: var(--cream-deep);
+		text-align: center;
+	}
+
+	.narrow {
+		max-width: 44rem;
+	}
+
+	.about > .wrap > p {
+		font-size: 1.08rem;
+	}
+
+	blockquote {
+		margin: 2rem 0 0;
+		padding: 1.75rem;
+		border-top: 1px solid var(--gold);
+		border-bottom: 1px solid var(--gold);
+		font-family: var(--font-display);
+		font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+		color: var(--maroon-deep);
+	}
+
+	blockquote p {
+		margin: 0 0 0.75rem;
+	}
+
+	.say {
+		display: block;
+		font-family: var(--font-body);
+		font-size: 0.85rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--saffron-text);
+		margin-bottom: 0.4rem;
+	}
+
+	blockquote footer {
+		font-size: 1rem;
+		color: var(--saffron-text);
+	}
+
+	@media (max-width: 56rem) {
+		.split {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

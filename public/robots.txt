@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://srisivansarsamasthanam.org/sitemap.xml
+Sitemap: https://srisivansarsamasthanam.org/stories/sitemap.xml

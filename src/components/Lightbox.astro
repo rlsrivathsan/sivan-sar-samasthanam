@@ -1,0 +1,168 @@
+---
+/**
+ * One shared poster viewer for the whole page, built on native <dialog>
+ * (focus trap, Esc to close and backdrop come free). Any link with
+ * `data-lightbox` opens here. "Share" uses the Web Share API to send the poster
+ * image itself to WhatsApp on phones, falling back to a WhatsApp text link.
+ */
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+
+<dialog class="lightbox" aria-labelledby="lightbox-title" data-site={`${site.name}, ${site.place}`}>
+	<div class="frame">
+		<button class="close" type="button" data-close aria-label="Close">
+			<Icon name="close" />
+		</button>
+		<img alt="" decoding="async" />
+		<div class="meta">
+			<p id="lightbox-title">
+				<span lang="ta" data-title-ta></span>
+				<span data-title></span>
+			</p>
+			<div class="actions">
+				<button class="btn btn-whatsapp" type="button" data-share>
+					<Icon name="share" /> Share
+				</button>
+				<a class="btn btn-outline" data-download download>
+					<Icon name="download" /> Save
+				</a>
+			</div>
+		</div>
+	</div>
+</dialog>
+
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+	const img = dialog.querySelector('img')!;
+	const titleEl = dialog.querySelector<HTMLElement>('[data-title]')!;
+	const titleTaEl = dialog.querySelector<HTMLElement>('[data-title-ta]')!;
+	const download = dialog.querySelector<HTMLAnchorElement>('[data-download]')!;
+	const shareBtn = dialog.querySelector<HTMLButtonElement>('[data-share]')!;
+	let current: HTMLAnchorElement | null = null;
+
+	// Event delegation: one listener covers every poster on the page.
+	document.addEventListener('click', (e) => {
+		const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox]');
+		if (!link) return;
+		e.preventDefault();
+		current = link;
+		img.src = link.href;
+		img.alt = link.dataset.alt ?? '';
+		titleEl.textContent = link.dataset.title ?? '';
+		titleTaEl.textContent = link.dataset.titleTa ?? '';
+		titleTaEl.hidden = !link.dataset.titleTa; // no empty Tamil line for story photos
+		download.href = link.href;
+		download.download = link.dataset.file ?? 'poster.jpg';
+		dialog.showModal();
+	});
+
+	dialog.addEventListener('click', (e) => {
+		// Close on the close button or a click on the backdrop.
+		if (e.target === dialog || (e.target as HTMLElement).closest('[data-close]')) dialog.close();
+	});
+
+	dialog.addEventListener('close', () => img.removeAttribute('src'));
+
+	shareBtn.addEventListener('click', async () => {
+		if (!current) return;
+		// Story photos carry their own page URL; posters link to their anchor on the home page.
+		const pageUrl = current.dataset.shareUrl ?? `${location.origin}/#${current.id || 'posters'}`;
+		// Story photos may have no Tamil title: join only the titles that exist.
+		const titles = [current.dataset.titleTa, current.dataset.title].filter(Boolean).join(' — ');
+		const text = `${titles}\n${dialog.dataset.site}\n${pageUrl}`;
+		try {
+			// Best case (mobile): share the poster image itself.
+			const blob = await (await fetch(current.href)).blob();
+			const file = new File([blob], current.dataset.file ?? 'poster.jpg', { type: blob.type });
+			if (navigator.canShare?.({ files: [file] })) {
+				await navigator.share({ files: [file], text });
+				return;
+			}
+		} catch (err) {
+			if ((err as DOMException).name === 'AbortError') return; // user cancelled
+		}
+		window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+	});
+</script>
+
+<style>
+	.lightbox {
+		border: 0;
+		padding: 0;
+		background: transparent;
+		max-width: min(96vw, 46rem);
+		max-height: 96vh;
+	}
+
+	.lightbox::backdrop {
+		background: rgb(30 10 6 / 0.85);
+	}
+
+	.frame {
+		position: relative;
+		background: var(--cream);
+		border-radius: var(--radius);
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		max-height: 96vh;
+	}
+
+	.frame img {
+		min-height: 0;
+		flex: 1 1 auto;
+		object-fit: contain;
+		background: #1a0c08;
+	}
+
+	.close {
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 50%;
+		border: 0;
+		background: rgb(0 0 0 / 0.6);
+		color: #fff;
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+	}
+
+	.close :global(svg) {
+		width: 1.3rem;
+		height: 1.3rem;
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.85rem 1rem;
+	}
+
+	.meta p {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		line-height: 1.35;
+	}
+
+	.meta [lang='ta'] {
+		color: var(--maroon);
+		font-weight: 600;
+	}
+
+	.actions {
+		display: flex;
+		gap: 0.5rem;
+	}
+
+	.actions .btn {
+		padding: 0.55rem 1rem;
+	}
+</style>

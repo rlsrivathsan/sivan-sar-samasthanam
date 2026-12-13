@@ -1,0 +1,28 @@
+---
+/**
+ * Page shell for the PHP-rendered story pages (/stories/ and /stories/<slug>/).
+ * Built once by Astro; stories/index.php fills the %%…%% placeholders and the
+ * STORIES marker on every request. Visitors never see this URL (.htaccess blocks it).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import '../../styles/stories.css';
+---
+
+<BaseLayout
+	title="%%TITLE%%"
+	description="%%DESCRIPTION%%"
+	canonical="%%CANONICAL%%"
+	ogImage="%%OG_IMAGE%%"
+	structuredData={false}
+>
+	<a class="visually-hidden" href="#main">Skip to content</a>
+	<Header />
+	<main id="main" class="stories-main">
+		<Fragment set:html="<!--STORIES-->" />
+	</main>
+	<SiteFooter />
+	<Lightbox />
+</BaseLayout>

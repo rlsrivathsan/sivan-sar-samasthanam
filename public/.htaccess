@@ -1,0 +1,40 @@
+# Hostinger (LiteSpeed/Apache) settings for the static Astro build.
+# Upload the CONTENTS of dist/ into public_html/ — this file comes along.
+
+Options -Indexes
+ErrorDocument 404 /404.html
+
+# --- Force HTTPS and the bare domain (no www) ---
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteCond %{HTTPS} off [OR]
+	RewriteCond %{HTTP_HOST} ^www\. [NC]
+	RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+	RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# --- Compression ---
+<IfModule mod_deflate.c>
+	AddOutputFilterByType DEFLATE text/html text/css text/plain text/calendar application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# --- Correct type for the calendar invite ---
+AddType text/calendar .ics
+
+# --- Caching: HTML always fresh (posters/dates change); everything else long-lived ---
+<IfModule mod_expires.c>
+	ExpiresActive On
+	ExpiresDefault "access plus 1 month"
+	ExpiresByType text/html "access plus 0 seconds"
+	ExpiresByType text/calendar "access plus 1 hour"
+	ExpiresByType application/json "access plus 5 minutes"
+	ExpiresByType application/xml "access plus 1 hour"
+	ExpiresByType image/x-icon "access plus 1 year"
+	ExpiresByType image/png "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+	Header always set X-Content-Type-Options "nosniff"
+	Header always set Referrer-Policy "strict-origin-when-cross-origin"
+	Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>

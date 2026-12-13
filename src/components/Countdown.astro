@@ -1,0 +1,75 @@
+---
+/**
+ * Live countdown to the Kumbabishekam muhurtham (days · hours · mins · secs).
+ * Hidden until the script runs, and again once the time has passed.
+ */
+import { kumbabishekam } from '../data/site';
+---
+
+<div class="countdown" data-countdown={kumbabishekam.start} hidden aria-label="Time left to the Maha Kumbabishekam">
+	<div><b data-unit="d">0</b><span data-label="day">days</span></div>
+	<div><b data-unit="h">0</b><span data-label="hour">hours</span></div>
+	<div><b data-unit="m">0</b><span data-label="min">mins</span></div>
+	<div><b data-unit="s">00</b><span data-label="sec">secs</span></div>
+</div>
+
+<script>
+	// Updates every second; aria-live stays off so screen readers aren't interrupted each tick.
+	document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
+		const target = new Date(el.dataset.countdown!).getTime();
+		const set = (unit: string, v: number | string) => {
+			const b = el.querySelector(`[data-unit="${unit}"]`)!;
+			b.textContent = String(v);
+			// "1 day", "2 days"
+			const label = b.nextElementSibling as HTMLElement;
+			label.textContent = label.dataset.label + (Number(v) === 1 ? '' : 's');
+		};
+		const tick = () => {
+			const ms = target - Date.now();
+			if (ms <= 0) return void (el.hidden = true);
+			el.hidden = false;
+			const secs = Math.floor(ms / 1000);
+			set('d', Math.floor(secs / 86400));
+			set('h', Math.floor((secs % 86400) / 3600));
+			set('m', Math.floor((secs % 3600) / 60));
+			set('s', String(secs % 60).padStart(2, '0'));
+		};
+		tick();
+		setInterval(tick, 1000);
+	});
+</script>
+
+<style>
+	.countdown {
+		display: flex;
+		gap: 0.6rem;
+	}
+
+	.countdown div {
+		flex: 1;
+		max-width: 5.5rem;
+		text-align: center;
+		background: rgb(255 255 255 / 0.1);
+		border: 1px solid rgb(233 207 143 / 0.5);
+		color: #fff;
+		border-radius: 0.7rem;
+		padding: 0.55rem 0.3rem;
+		backdrop-filter: blur(4px);
+	}
+
+	.countdown b {
+		display: block;
+		font-family: var(--font-body); /* Marcellus digits read as I and O */
+		font-variant-numeric: tabular-nums;
+		font-size: clamp(1.5rem, 4vw, 2rem);
+		font-weight: 700;
+		line-height: 1.1;
+		color: var(--gold-soft);
+	}
+
+	.countdown span {
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+</style>

@@ -1,0 +1,116 @@
+---
+/**
+ * One page per yajna (/kainkaryams/<yajna-id>/): every kainkaryam with its
+ * "Take part" WhatsApp button, related posters, links to the other four
+ * yajnas, and how to contribute. Generated from src/data/yajnas.ts.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import YajnaSection from '../../components/YajnaSection.astro';
+import ContributeSteps from '../../components/ContributeSteps.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { yajnas, type Yajna } from '../../data/yajnas';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+	return yajnas.map((yajna) => ({ params: { yajna: yajna.id }, props: { yajna } }));
+}
+
+const { yajna } = Astro.props as { yajna: Yajna };
+const others = yajnas.filter((y) => y.id !== yajna.id);
+const names = yajna.kainkaryams.map((k) => k.name).join(', ');
+---
+
+<BaseLayout
+	title={`${yajna.title} (${yajna.titleTa}) — ${yajna.duty} | ${site.name}, ${site.place}`}
+	description={`${yajna.summary} Kainkaryams: ${names}. Take part with ${site.name}, ${site.place}.`}
+	structuredData={false}
+>
+	<a class="visually-hidden" href="#main">Skip to content</a>
+	<Header />
+	<main id="main">
+		<div class="wrap page">
+			<nav class="crumbs" aria-label="Breadcrumb">
+				<a href="/">Home</a> › <a href="/#kainkaryams">Pancha Maha Yajnas</a> › <span>{yajna.title}</span>
+			</nav>
+			<YajnaSection yajna={yajna} headingLevel="h1" />
+
+			<nav class="others" aria-label="Other sacred duties">
+				<h2>The other sacred duties</h2>
+				<ul>
+					{
+						others.map((y) => (
+							<li>
+								<a href={`/kainkaryams/${y.id}/`}>
+									<span lang="ta">{y.titleTa}</span>
+									<span>{y.title}</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+		</div>
+		<ContributeSteps />
+	</main>
+	<SiteFooter />
+	<Lightbox />
+</BaseLayout>
+
+<style>
+	.page {
+		padding-block: 2rem 3.5rem;
+	}
+
+	.crumbs {
+		font-size: 0.88rem;
+		color: var(--muted);
+		margin-bottom: 1.5rem;
+	}
+
+	.others {
+		margin-top: 2.5rem;
+		padding-top: 2rem;
+		border-top: 1px solid var(--cream-deep);
+		text-align: center;
+	}
+
+	.others h2 {
+		font-size: 1.4rem;
+	}
+
+	.others ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.6rem;
+	}
+
+	.others a {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		line-height: 1.3;
+		padding: 0.6rem 1.1rem;
+		border: 1px solid var(--gold);
+		border-radius: 0.8rem;
+		background: #fff;
+		text-decoration: none;
+		font-size: 0.88rem;
+		color: var(--muted);
+	}
+
+	.others a:hover {
+		background: var(--cream-deep);
+	}
+
+	.others [lang='ta'] {
+		color: var(--maroon);
+		font-weight: 600;
+		font-size: 0.98rem;
+	}
+</style>

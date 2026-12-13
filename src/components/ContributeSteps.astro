@@ -1,0 +1,132 @@
+---
+/**
+ * "How to contribute" — three steps with WhatsApp, call and UPI.
+ * Shared by the home page and every yajna page.
+ */
+import Icon from './Icon.astro';
+import { site, formatPhone, telLink, waLink, messages } from '../data/site';
+---
+
+<section class="contribute" id="contribute">
+	<div class="wrap">
+		<header class="section-head">
+			<span class="kicker" lang="ta">கைங்கர்யத்தில் பங்கேற்க</span>
+			<h2>How to contribute</h2>
+			<p>Every offering, big or small, keeps a lamp lit somewhere. Reach us directly — we will guide you.</p>
+		</header>
+
+		<ol class="steps">
+			<li>
+				<h3>Choose a seva</h3>
+				<p>
+					Pick a <a href="/#kainkaryams">kainkaryam</a> close to your heart, or contribute towards
+					the <a href="/#kumbabishekam">Maha Kumbabishekam</a>.
+				</p>
+			</li>
+			<li>
+				<h3>Call or WhatsApp</h3>
+				<p>We will share the details of the seva and guide you through it.</p>
+				<div class="step-actions">
+					<a class="btn btn-whatsapp" href={waLink(messages.contribute)} target="_blank" rel="noopener">
+						<Icon name="whatsapp" /> WhatsApp
+					</a>
+					<a class="btn btn-outline" href={telLink(site.phones[0])}><Icon name="phone" /> Call</a>
+				</div>
+			</li>
+			<li>
+				<h3>Offer via UPI</h3>
+				<p>
+					GPay / PhonePe to<br />
+					<strong class="upi">{formatPhone(site.upiPhone)}</strong>
+				</p>
+			</li>
+		</ol>
+	</div>
+</section>
+
+<style>
+	/* ---------- Contribute ---------- */
+	.contribute {
+		background: linear-gradient(160deg, var(--maroon-deep), var(--maroon));
+		color: #f7ecdb;
+	}
+
+	.contribute h2,
+	.contribute h3 {
+		color: #fff;
+	}
+
+	.contribute .kicker {
+		color: var(--gold-soft); /* saffron-text is too dark on maroon */
+	}
+
+	.contribute .section-head p {
+		color: #ead9bd;
+	}
+
+	.contribute a:not(.btn) {
+		color: var(--gold-soft);
+	}
+
+	.steps {
+		list-style: none;
+		counter-reset: step;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		gap: 1.25rem;
+	}
+
+	.steps li {
+		counter-increment: step;
+		background: rgb(255 255 255 / 0.06);
+		border: 1px solid rgb(233 207 143 / 0.35);
+		border-radius: var(--radius);
+		padding: 1.5rem;
+	}
+
+	.steps li::before {
+		content: counter(step);
+		display: grid;
+		place-items: center;
+		width: 2.4rem;
+		height: 2.4rem;
+		border-radius: 50%;
+		background: var(--gold);
+		color: var(--maroon-deep);
+		font-family: var(--font-body);
+		font-weight: 700;
+		font-size: 1.2rem;
+		margin-bottom: 0.9rem;
+	}
+
+	.steps h3 {
+		font-size: 1.35rem;
+	}
+
+	.steps p {
+		margin: 0;
+	}
+
+	.step-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 1rem;
+	}
+
+	.step-actions .btn-outline {
+		color: #fff;
+	}
+
+	.upi {
+		display: inline-block;
+		margin-top: 0.4rem;
+		font-size: 1.5rem;
+		font-family: var(--font-body);
+		font-weight: 600;
+		color: var(--gold-soft);
+		letter-spacing: 0.03em;
+	}
+</style>

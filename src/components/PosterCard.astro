@@ -1,0 +1,104 @@
+---
+/**
+ * Poster thumbnail. Works without JavaScript (opens the full poster), and with
+ * JS opens the shared <Lightbox> where visitors can share or save it.
+ */
+import { Picture, getImage } from 'astro:assets';
+import type { Poster } from '../data/posters';
+
+interface Props {
+	poster: Poster;
+	/** Rendered width hint for responsive srcset. */
+	sizes?: string;
+	showTitle?: boolean;
+	/** Give the card a page anchor (#poster-<id>). Only one card per poster may set this. */
+	anchor?: boolean;
+}
+
+const { poster, sizes = '(max-width: 40rem) 50vw, 16rem', showTitle = true, anchor = false } = Astro.props;
+
+// Full-size JPG: shareable to WhatsApp/Instagram and printable.
+const full = await getImage({
+	src: poster.image,
+	width: Math.min(1200, poster.image.width), // never upscale
+	format: 'jpg',
+	quality: 82,
+});
+---
+
+<a
+	class="poster-card"
+	id={anchor ? `poster-${poster.id}` : undefined}
+	href={full.src}
+	data-lightbox
+	data-title={poster.title}
+	data-title-ta={poster.titleTa}
+	data-alt={poster.alt}
+	data-file={`${poster.id}.jpg`}
+>
+	<Picture
+		src={poster.image}
+		alt={poster.alt}
+		widths={[240, 360, 520]}
+		sizes={sizes}
+		formats={['avif', 'webp']}
+		loading="lazy"
+	/>
+	{
+		showTitle && (
+			<span class="caption">
+				<span lang="ta">{poster.titleTa}</span>
+				<span>{poster.title}</span>
+			</span>
+		)
+	}
+</a>
+
+<style>
+	.poster-card {
+		display: flex;
+		flex-direction: column;
+		text-decoration: none;
+		color: inherit;
+		background: #fff;
+		border-radius: var(--radius);
+		overflow: hidden;
+		box-shadow: var(--shadow);
+		border: 1px solid var(--cream-deep);
+		transition: transform 0.2s ease;
+	}
+
+	.poster-card:hover {
+		transform: translateY(-3px);
+	}
+
+	.poster-card :global(img) {
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		object-position: top;
+	}
+
+	.caption {
+		display: flex;
+		flex-direction: column;
+		padding: 0.7rem 0.85rem 0.85rem;
+		font-size: 0.85rem;
+		line-height: 1.35;
+	}
+
+	.caption [lang='ta'] {
+		color: var(--maroon);
+		font-weight: 600;
+	}
+
+	.caption span:last-child {
+		color: var(--muted);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.poster-card {
+			transition: none;
+		}
+	}
+</style>

@@ -22,3 +22,10 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# local backup archives
+backups/
+
+# Claude working folders (not part of the website)
+Claude outputs/
+.claude/

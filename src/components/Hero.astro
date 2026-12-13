@@ -1,0 +1,264 @@
+---
+/**
+ * First screen of the home page.
+ *
+ * Until the Maha Kumbabishekam ends, the hero IS the invitation: date, live
+ * countdown and one main action ("Contribute to Kumbabishekam"). Builds made
+ * after the event automatically fall back to the regular Samasthanam hero, so
+ * the only thing to do after 11 Feb 2027 is rebuild and upload once.
+ */
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import Countdown from './Countdown.astro';
+import PosterCard from './PosterCard.astro';
+import { site, kumbabishekam as k, waLink, messages } from '../data/site';
+import { posterById } from '../data/posters';
+import heroImage from '../assets/art/sivan-sar.jpg';
+
+const eventUpcoming = Date.now() < Date.parse(k.end);
+---
+
+<section class:list={['hero', { event: eventUpcoming }]}>
+	<Picture
+		class="hero-img"
+		src={heroImage}
+		alt="Sadguru Sri Sivan SAR seated on a deer skin"
+		widths={[640, 1024, 1600]}
+		sizes="100vw"
+		formats={['avif', 'webp']}
+		loading="eager"
+		fetchpriority="high"
+	/>
+
+	{
+		eventUpcoming && (
+			<div class="wrap hero-content" data-hero-event>
+				<div class="text">
+					<p class="hero-ta" lang="ta">மஹா கும்பாபிஷேக அழைப்பிதழ்</p>
+					<h1>
+						Maha Kumbabishekam{' '}
+						<span>
+							{site.name}, {site.place}
+						</span>
+					</h1>
+					<p class="when">
+						<Icon name="calendar" /> <span>{k.dateLabel} · <span class="nowrap">{k.timeLabel}</span></span>
+					</p>
+					<Countdown />
+					<p class="hero-lead">
+						All devotees are invited with their families to receive the blessings of Sadguru Sri Sivan SAR.
+					</p>
+					<div class="hero-actions">
+						<a class="btn btn-gold" href={waLink(messages.kumbabishekam)} target="_blank" rel="noopener">
+							<Icon name="heart" /> Contribute to Kumbabishekam
+						</a>
+						<a class="btn btn-light" href="#kumbabishekam">Invitation &amp; details</a>
+					</div>
+					<p class="hero-tagline">
+						<a href="#kainkaryams">Or support one of our kainkaryams →</a>
+					</p>
+				</div>
+				<div class="invite">
+					<PosterCard poster={posterById('kumbabishekam')} sizes="20rem" showTitle={false} />
+				</div>
+			</div>
+		)
+	}
+
+	{/* Regular hero. Built before the event it starts hidden and the script below shows it once the event ends. */}
+	<div class="wrap hero-content" data-hero-regular hidden={eventUpcoming}>
+		<div class="text">
+			<p class="hero-ta" lang="ta">{site.nameTa}</p>
+			<h1>
+				{site.name}{' '}
+				<span>{site.place}, Tamil Nadu</span>
+			</h1>
+			<p class="hero-lead">
+				A non-profit, entirely volunteer-driven initiative. Seek Sadguru Sri Sivan SAR's blessings by
+				taking part in the fundamental duties of His disciples to our Dharma.
+			</p>
+			<div class="hero-actions">
+				<a class="btn btn-gold" href="#kainkaryams">
+					<Icon name="heart" /> Support a Kainkaryam
+				</a>
+				<a class="btn btn-light" href="/stories/">Seva updates</a>
+			</div>
+			<p class="hero-tagline" lang="ta">
+				{site.taglineTa} · <span lang="en">{site.tagline}</span>
+			</p>
+		</div>
+	</div>
+</section>
+
+{
+	eventUpcoming && (
+		<script is:inline define:vars={{ end: Date.parse(k.end) }}>
+			// After the Kumbabishekam, switch to the regular hero even if the site has not been rebuilt yet.
+			if (Date.now() >= end) {
+				const hero = document.querySelector('.hero');
+				hero?.querySelector('[data-hero-event]')?.remove();
+				hero?.querySelector('[data-hero-regular]')?.removeAttribute('hidden');
+				hero?.classList.remove('event');
+			}
+		</script>
+	)
+}
+
+<style>
+	.hero {
+		position: relative;
+		min-height: min(88vh, 46rem);
+		display: grid;
+		align-items: center;
+		color: #fff;
+		overflow: hidden;
+		padding-block: 4rem;
+	}
+
+	.hero :global(.hero-img) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 40% 25%;
+	}
+
+	/* Warm vignette keeps text legible over the photo; stronger for the event hero. */
+	.hero::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(90deg, rgb(46 10 10 / 0.9) 0%, rgb(46 10 10 / 0.6) 55%, rgb(46 10 10 / 0.2) 100%),
+			linear-gradient(0deg, rgb(46 10 10 / 0.6), transparent 45%);
+	}
+
+	.event::after {
+		background:
+			linear-gradient(90deg, rgb(46 10 10 / 0.94) 0%, rgb(60 14 14 / 0.82) 55%, rgb(46 10 10 / 0.55) 100%),
+			radial-gradient(circle at 80% 30%, rgb(201 151 58 / 0.25), transparent 50%);
+	}
+
+	.hero-content[hidden] {
+		display: none;
+	}
+
+	.hero-content {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 3rem;
+		align-items: center;
+	}
+
+	.text {
+		max-width: 38rem;
+	}
+
+	.hero-ta {
+		font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+		color: var(--gold-soft);
+		margin: 0 0 0.4rem;
+	}
+
+	.hero h1 {
+		color: #fff;
+		font-size: clamp(2.3rem, 6vw, 4rem);
+		margin: 0;
+	}
+
+	.hero h1 span {
+		display: block;
+		margin-top: 0.5rem;
+		font-family: var(--font-body);
+		font-size: clamp(0.8rem, 2vw, 0.95rem);
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--gold-soft);
+	}
+
+	.when {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+		margin: 1.25rem 0 1rem;
+		font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+		font-weight: 600;
+	}
+
+	.when :global(svg) {
+		flex: none;
+		margin-top: 0.15em;
+		width: 1.2em;
+		height: 1.2em;
+		color: var(--gold-soft);
+	}
+
+	/* Keep "9:00 AM – 10:15 AM IST" on one line */
+	.nowrap {
+		white-space: nowrap;
+	}
+
+	.hero-lead {
+		font-size: 1.08rem;
+		color: #f7ecdb;
+		margin: 1.25rem 0 0;
+	}
+
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin: 1.5rem 0 1.25rem;
+	}
+
+	.hero-tagline {
+		color: var(--gold-soft);
+		margin: 0;
+		font-size: 0.95rem;
+	}
+
+	.hero-tagline a {
+		color: var(--gold-soft);
+	}
+
+	.hero-tagline [lang='en'] {
+		font-family: var(--font-display);
+	}
+
+	/* Invitation card on wide screens; on phones the next section shows it. */
+	.invite {
+		width: 19rem;
+		transform: rotate(1.5deg);
+	}
+
+	.invite :global(.poster-card) {
+		border: 3px solid var(--gold-soft);
+	}
+
+	.invite :global(.poster-card img) {
+		aspect-ratio: auto;
+	}
+
+	@media (max-width: 60rem) {
+		.hero-content {
+			grid-template-columns: 1fr;
+		}
+		.invite {
+			display: none;
+		}
+	}
+
+	@media (max-width: 40rem) {
+		.hero {
+			min-height: auto;
+			padding-block: 3rem 2.5rem;
+		}
+		.hero-actions .btn {
+			flex: 1 1 100%;
+			justify-content: center;
+		}
+	}
+</style>

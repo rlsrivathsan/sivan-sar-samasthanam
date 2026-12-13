@@ -1,0 +1,199 @@
+---
+/**
+ * Maha Kumbabishekam invitation: poster, muhurtham details (the live countdown is in the hero),
+ * add-to-calendar, directions and a contribution call-to-action.
+ */
+import Icon from './Icon.astro';
+import PosterCard from './PosterCard.astro';
+import { posterById } from '../data/posters';
+import { site, kumbabishekam as k, waLink, waShare, messages } from '../data/site';
+
+const toGcal = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const googleCalendar =
+	'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+	`&text=${encodeURIComponent(`${k.title} — ${site.name}`)}` +
+	`&dates=${toGcal(k.start)}/${toGcal(k.end)}` +
+	`&location=${encodeURIComponent(`${site.name}, ${site.address.street}, ${site.address.locality} ${site.address.postalCode}`)}` +
+	`&details=${encodeURIComponent(`${site.url}/#kumbabishekam`)}`;
+
+const invite = `🙏 ${k.titleTa} — ${site.nameTa}, ${site.placeTa}\n${k.dateLabel}, ${k.timeLabel}\nAll are invited with family to receive Sri Sivan SAR's blessings.\n${site.url}/#kumbabishekam`;
+---
+
+<section id="kumbabishekam" class="kumbabishekam">
+	<div class="wrap grid">
+		<div class="poster">
+			<PosterCard poster={posterById('kumbabishekam')} sizes="(max-width: 52rem) 90vw, 26rem" showTitle={false} />
+			<p class="hint">Tap the invitation to view, save or forward it.</p>
+		</div>
+
+		<div class="details">
+			<span class="kicker" lang="ta">மஹா கும்பாபிஷேக அழைப்பிதழ்</span>
+			<h2>Maha Kumbabishekam Invitation</h2>
+			<p class="lead">
+				With the grace of Sadguru Sri Sivan SAR, the Samasthanam at {site.place} will be consecrated. We
+				warmly invite you and your family to take part in this sacred event and receive His blessings.
+			</p>
+
+			<div class="when">
+				<p class="date">{k.dateLabel}</p>
+				<p class="time">Muhurtham · {k.timeLabel}</p>
+				<dl>
+					{
+						k.panchangam.map((p) => (
+							<div>
+								<dt>{p.label}</dt>
+								<dd>
+									{p.value} <span lang="ta">{p.ta}</span>
+								</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+
+			<p class="venue">
+				<Icon name="map" />
+				<span>
+					<strong>{site.name}</strong><br />
+					{site.address.street}, {site.address.locality} – {site.address.postalCode}, {site.address.region}
+				</span>
+			</p>
+
+			<div class="actions">
+				<a class="btn btn-primary" href={waLink(messages.kumbabishekam)} target="_blank" rel="noopener">
+					<Icon name="heart" /> Contribute to Kumbabishekam
+				</a>
+				<a class="btn btn-whatsapp" href={waShare(invite)} target="_blank" rel="noopener">
+					<Icon name="whatsapp" /> Share invitation
+				</a>
+			</div>
+			<div class="actions secondary">
+				<a class="btn btn-outline" href="/kumbabishekam.ics"><Icon name="calendar" /> Add to calendar</a>
+				<a class="btn btn-outline" href={googleCalendar} target="_blank" rel="noopener">Google Calendar</a>
+				<a class="btn btn-outline" href={site.mapsUrl} target="_blank" rel="noopener"><Icon name="map" /> Directions</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.kumbabishekam {
+		background:
+			radial-gradient(circle at 15% 10%, rgb(201 151 58 / 0.18), transparent 45%),
+			var(--cream-deep);
+		border-block: 1px solid rgb(201 151 58 / 0.45);
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: minmax(0, 26rem) 1fr;
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: start;
+	}
+
+	.poster :global(.poster-card img) {
+		aspect-ratio: auto;
+	}
+
+	.hint {
+		text-align: center;
+		color: var(--muted);
+		font-size: 0.85rem;
+		margin: 0.75rem 0 0;
+	}
+
+	.lead {
+		font-size: 1.05rem;
+	}
+
+	.when {
+		background: #fff;
+		border: 1px solid var(--gold-soft);
+		border-radius: var(--radius);
+		padding: 1.25rem 1.4rem;
+		margin: 1.5rem 0;
+		box-shadow: var(--shadow);
+	}
+
+	.date {
+		font-family: var(--font-body); /* Marcellus digits read as I and O */
+		font-weight: 600;
+		font-size: clamp(1.4rem, 3vw, 1.9rem);
+		color: var(--maroon);
+		margin: 0;
+	}
+
+	.time {
+		margin: 0.1rem 0 1rem;
+		font-weight: 600;
+		color: var(--green);
+	}
+
+	dl {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: 0.5rem 1rem;
+		margin: 0;
+	}
+
+	dt {
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+	}
+
+	dd {
+		margin: 0;
+		font-weight: 600;
+	}
+
+	/* Tamil term on its own line so it never breaks mid-phrase */
+	dd [lang='ta'] {
+		display: block;
+		white-space: nowrap;
+		font-weight: 400;
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+
+	.venue {
+		display: flex;
+		gap: 0.6rem;
+		align-items: flex-start;
+	}
+
+	.venue :global(svg) {
+		width: 1.4rem;
+		height: 1.4rem;
+		color: var(--saffron);
+		flex: none;
+		margin-top: 0.15rem;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		margin-top: 1.25rem;
+	}
+
+	.actions.secondary {
+		margin-top: 0.75rem;
+	}
+
+	.actions.secondary .btn {
+		padding: 0.55rem 1rem;
+		font-size: 0.88rem;
+	}
+
+	@media (max-width: 52rem) {
+		.grid {
+			grid-template-columns: 1fr;
+		}
+		.poster {
+			max-width: 26rem;
+			margin-inline: auto;
+		}
+	}
+</style>

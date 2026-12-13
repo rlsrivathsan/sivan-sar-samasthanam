@@ -1,0 +1,215 @@
+---
+/**
+ * Sticky header with logo, section links and an always-visible Contribute CTA.
+ * On small screens the links collapse into a native <details> menu (no JS).
+ */
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import { site } from '../data/site';
+
+// Root-relative ("/#…") so the same header works on the story pages too.
+const links = [
+	{ href: '/#kumbabishekam', label: 'Kumbabishekam' },
+	{ href: '/#kainkaryams', label: 'Kainkaryams' },
+	{ href: '/stories/', label: 'Seva updates' },
+	{ href: '/#posters', label: 'Posters' },
+	{ href: '/#about', label: 'Sivan SAR' },
+	{ href: '/#contact', label: 'Contact' },
+];
+---
+
+<header class="site-header">
+	<div class="wrap bar">
+		<a class="brand" href="/" aria-label={`${site.name} — home`}>
+			<Image src={logo} alt="" width={48} height={48} densities={[1, 2]} loading="eager" />
+			<span>
+				<strong>{site.name}</strong>
+				<small>{site.place}</small>
+			</span>
+		</a>
+
+		<nav aria-label="Sections" class="nav-desktop">
+			{links.map((l) => <a href={l.href}>{l.label}</a>)}
+		</nav>
+
+		<a class="btn btn-gold cta" href="/#contribute">Contribute</a>
+
+		<details class="nav-mobile">
+			<summary aria-label="Menu"><span></span></summary>
+			<nav aria-label="Sections">
+				{links.map((l) => <a href={l.href}>{l.label}</a>)}
+				<a href="/#contribute">Contribute</a>
+			</nav>
+		</details>
+	</div>
+</header>
+
+<script>
+	// Close the mobile menu after a link is tapped, on a tap outside it, or on Esc.
+	document.querySelectorAll<HTMLDetailsElement>('.nav-mobile').forEach((menu) => {
+		menu.addEventListener('click', (e) => {
+			if ((e.target as HTMLElement).closest('a')) menu.open = false;
+		});
+		document.addEventListener('click', (e) => {
+			if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+		});
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && menu.open) {
+				menu.open = false;
+				menu.querySelector('summary')?.focus();
+			}
+		});
+	});
+</script>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		background: rgb(74 18 18 / 0.94);
+		backdrop-filter: blur(8px);
+		color: #fff;
+		border-bottom: 1px solid rgb(201 151 58 / 0.5);
+	}
+
+	.bar {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		min-height: 4rem;
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: #fff;
+		text-decoration: none;
+		margin-right: auto;
+	}
+
+	.brand img {
+		width: 2.6rem;
+		height: 2.6rem;
+		border-radius: 50%;
+		border: 2px solid var(--gold);
+	}
+
+	.brand span {
+		display: flex;
+		flex-direction: column;
+		line-height: 1.15;
+	}
+
+	.brand strong {
+		font-family: var(--font-display);
+		font-weight: 400;
+		font-size: 1.05rem;
+	}
+
+	.brand small {
+		color: var(--gold-soft);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.nav-desktop {
+		display: flex;
+		gap: 1.25rem;
+	}
+
+	nav a {
+		color: #f7e9cf;
+		text-decoration: none;
+		font-size: 0.92rem;
+	}
+
+	nav a:hover {
+		color: var(--gold-soft);
+	}
+
+	.cta {
+		padding: 0.55rem 1.1rem;
+	}
+
+	.nav-mobile {
+		display: none;
+		position: relative;
+	}
+
+	.nav-mobile summary {
+		list-style: none;
+		cursor: pointer;
+		width: 2.4rem;
+		height: 2.4rem;
+		display: grid;
+		place-items: center;
+	}
+
+	.nav-mobile summary::-webkit-details-marker {
+		display: none;
+	}
+
+	/* Three-line burger drawn with one span + shadows */
+	.nav-mobile summary span,
+	.nav-mobile summary span::before,
+	.nav-mobile summary span::after {
+		display: block;
+		width: 1.4rem;
+		height: 2px;
+		background: #fff;
+		position: relative;
+	}
+
+	.nav-mobile summary span::before,
+	.nav-mobile summary span::after {
+		content: '';
+		position: absolute;
+	}
+
+	.nav-mobile summary span::before {
+		top: -7px;
+	}
+
+	.nav-mobile summary span::after {
+		top: 7px;
+	}
+
+	.nav-mobile nav {
+		position: absolute;
+		right: 0;
+		top: calc(100% + 0.6rem);
+		display: flex;
+		flex-direction: column;
+		background: var(--maroon-deep);
+		border: 1px solid var(--gold);
+		border-radius: var(--radius);
+		padding: 0.5rem;
+		min-width: 12rem;
+		box-shadow: var(--shadow);
+	}
+
+	.nav-mobile nav a {
+		padding: 0.6rem 0.8rem;
+	}
+
+	@media (max-width: 68rem) {
+		.nav-desktop {
+			display: none;
+		}
+		.nav-mobile {
+			display: block;
+		}
+	}
+
+	@media (max-width: 26rem) {
+		.brand small {
+			display: none;
+		}
+		.cta {
+			display: none;
+		}
+	}
+</style>
