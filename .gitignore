@@ -29,3 +29,6 @@ backups/
 # Claude working folders (not part of the website)
 Claude outputs/
 .claude/
+
+# Zip for uploading to Hostinger (built from dist/)
+upload/
