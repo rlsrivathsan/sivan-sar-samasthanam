@@ -37,7 +37,8 @@ import { site, formatPhone, telLink, waLink, messages } from '../data/site';
 				<h3>Offer via UPI</h3>
 				<p>
 					GPay / PhonePe to<br />
-					<strong class="upi">{formatPhone(site.upiPhone)}</strong>
+					<strong class="upi">{formatPhone(site.upiPhone)}</strong><br />
+					<small class="upi-note">For UPI payments only. Please call or WhatsApp {formatPhone(site.phones[0])}.</small>
 				</p>
 			</li>
 		</ol>
@@ -128,5 +129,11 @@ import { site, formatPhone, telLink, waLink, messages } from '../data/site';
 		font-weight: 600;
 		color: var(--gold-soft);
 		letter-spacing: 0.03em;
+	}
+
+	.upi-note {
+		display: inline-block;
+		margin-top: 0.35rem;
+		color: #ead9bd;
 	}
 </style>

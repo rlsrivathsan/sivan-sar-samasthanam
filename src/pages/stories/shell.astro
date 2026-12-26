@@ -26,3 +26,37 @@ import '../../styles/stories.css';
 	<SiteFooter />
 	<Lightbox />
 </BaseLayout>
+
+<script>
+	// "Our seva so far": count each figure up from 1 when it scrolls into view.
+	// The HTML already holds the final figure, so without JavaScript (or with reduced motion) nothing changes.
+	const figures = document.querySelectorAll<HTMLElement>('[data-count]');
+	if (figures.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		const format = new Intl.NumberFormat('en-IN');
+		const countUp = (el: HTMLElement) => {
+			const end = Number(el.dataset.count);
+			const startedAt = performance.now();
+			const tick = (now: number) => {
+				const t = Math.min(1, (now - startedAt) / 1000);
+				const eased = 1 - (1 - t) ** 3; // fast start, gentle finish
+				el.textContent = format.format(Math.max(1, Math.round(end * eased)));
+				if (t < 1) requestAnimationFrame(tick);
+			};
+			requestAnimationFrame(tick);
+		};
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					observer.unobserve(entry.target);
+					countUp(entry.target as HTMLElement);
+				}
+			},
+			{ threshold: 0.3 },
+		);
+		figures.forEach((el) => {
+			el.textContent = '1';
+			observer.observe(el);
+		});
+	}
+</script>

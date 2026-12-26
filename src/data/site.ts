@@ -25,11 +25,23 @@ export const site = {
 	},
 	mapsUrl: 'https://maps.app.goo.gl/bv4LyWEk1ZGqbSTR6',
 
-	/** Both numbers appear on every poster. E.164 digits only, no "+". */
-	phones: ['917598281555', '919176615230'],
-	/** Number used for WhatsApp messages and GPay / PhonePe (per the Nandhavana poster). */
-	whatsapp: '919176615230',
+	/** Numbers for calls. E.164 digits only, no "+". */
+	phones: ['917598281555'],
+	/** Number for WhatsApp messages (same as calls). */
+	whatsapp: '917598281555',
+	/** GPay / PhonePe only — not for calls or WhatsApp. */
 	upiPhone: '919176615230',
+
+	/** Official channels. Tracking parameters removed from the shared links. */
+	social: {
+		whatsappGroup: 'https://chat.whatsapp.com/EizLsE7rMt4H3BDfaz4NuG',
+		instagram: 'https://www.instagram.com/sri_sivan_sar_samasthanam/',
+		instagramHandle: '@sri_sivan_sar_samasthanam',
+		// Where facebook.com/share/1CvTcXT5Yi/ redirects.
+		facebook: 'https://www.facebook.com/profile.php?id=61578902632081',
+		youtube: 'https://www.youtube.com/@sivansarsamasthanam',
+		youtubeHandle: '@sivansarsamasthanam',
+	},
 } as const;
 
 /** Maha Kumbabishekam muhurtham, as printed on the invitation. */
@@ -38,9 +50,12 @@ export const kumbabishekam = {
 	title: 'Maha Kumbabishekam',
 	// ISO times with IST offset; used for the countdown, calendar and JSON-LD.
 	start: '2027-02-11T09:00:00+05:30',
-	end: '2027-02-11T10:15:00+05:30',
+	end: '2027-02-11T10:30:00+05:30',
 	dateLabel: 'Thursday, 11 February 2027',
-	timeLabel: '9:00 AM – 10:15 AM IST',
+	timeLabel: '9:00 AM – 10:30 AM IST',
+	/** Visitor guide on muse.ai. Linked, not embedded: muse.ai blocks iframes on other sites (CSP frame-ancestors). */
+	guideUrl:
+		'https://muse.ai/s/sri-sivan-sar-maha-kumbhabhishekam-sxh6xxwxbzxk906/Z9V7_HhvAwP8a67jYuHDw0nqOL0_8z5eQ01Ot8M9gHc',
 	panchangam: [
 		{ label: 'Year', value: 'Parabhava', ta: 'பராபவ வருடம்' },
 		{ label: 'Tamil date', value: 'Thai 28', ta: 'தை 28' },

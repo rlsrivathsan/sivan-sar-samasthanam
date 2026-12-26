@@ -1,0 +1,136 @@
+---
+/**
+ * "Stay connected": WhatsApp group, Instagram, Facebook and YouTube, each in its platform colour.
+ * QR codes are for scanning from a laptop or a printed page, so phones get the buttons only.
+ */
+import Icon from './Icon.astro';
+import BrandIcon from './BrandIcon.astro';
+import QrCode from './QrCode.astro';
+import { site } from '../data/site';
+---
+
+<section class="connect" id="connect">
+	<div class="wrap">
+		<header class="section-head">
+			<span class="kicker" lang="ta">எங்களுடன் இணைந்திருங்கள்</span>
+			<h2>Stay connected</h2>
+			<p>Join the WhatsApp group and follow us for news of every kainkaryam and the Maha Kumbabishekam.</p>
+		</header>
+
+		<ul class="channels">
+			<li>
+				<h3><BrandIcon name="whatsapp" /> WhatsApp group</h3>
+				<QrCode url={site.social.whatsappGroup} label="QR code to join our WhatsApp group" />
+				<p class="hint scan-hint">Scan with your phone camera, or tap the button.</p>
+				<a class="btn btn-whatsapp" href={site.social.whatsappGroup} target="_blank" rel="noopener">
+					<Icon name="whatsapp" /> Join the group
+				</a>
+			</li>
+			<li>
+				<h3><BrandIcon name="instagram" /> Instagram</h3>
+				<QrCode url={site.social.instagram} label="QR code for our Instagram page" />
+				<p class="hint">{site.social.instagramHandle}</p>
+				<a class="btn btn-instagram" href={site.social.instagram} target="_blank" rel="noopener">
+					<Icon name="instagram" /> Follow<span class="visually-hidden"> on Instagram</span>
+				</a>
+			</li>
+			<li>
+				<h3><BrandIcon name="facebook" /> Facebook</h3>
+				<QrCode url={site.social.facebook} label="QR code for our Facebook page" />
+				<p class="hint">Photos, news and event updates.</p>
+				<a class="btn btn-facebook" href={site.social.facebook} target="_blank" rel="noopener">
+					<Icon name="facebook" /> Follow<span class="visually-hidden"> on Facebook</span>
+				</a>
+			</li>
+			<li>
+				<h3><BrandIcon name="youtube" /> YouTube</h3>
+				<QrCode url={site.social.youtube} label="QR code for our YouTube channel" />
+				<p class="hint">{site.social.youtubeHandle}</p>
+				<a class="btn btn-youtube" href={site.social.youtube} target="_blank" rel="noopener">
+					<Icon name="youtube" /> Subscribe<span class="visually-hidden"> on YouTube</span>
+				</a>
+			</li>
+		</ul>
+	</div>
+</section>
+
+<style>
+	.channels {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr); /* four cards: 2 × 2, never 3 + 1 */
+		gap: 1.25rem;
+	}
+
+	@media (min-width: 64rem) {
+		.channels {
+			grid-template-columns: repeat(4, 1fr);
+		}
+	}
+
+	@media (max-width: 36rem) {
+		.channels {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.channels li {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+		text-align: center;
+		background: #fff;
+		border: 1px solid var(--cream-deep);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow);
+		padding: 1.5rem;
+	}
+
+	.channels h3 {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin: 0;
+		font-size: 1.3rem;
+	}
+
+	/* Platform colours, darkened where needed so white text keeps at least 4.5:1 contrast. */
+	.btn-instagram {
+		background: linear-gradient(45deg, #833ab4, #c13584 55%, #d62976);
+		color: #fff;
+	}
+
+	.btn-facebook {
+		background: #0866ff;
+		color: #fff;
+	}
+
+	.btn-youtube {
+		background: #cc0000; /* YouTube's own darker red; #ff0000 is only 4:1 with white */
+		color: #fff;
+	}
+
+	.hint {
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.92rem;
+		overflow-wrap: anywhere;
+	}
+
+	/* Push the buttons to the bottom so they line up across cards. */
+	.channels .btn {
+		margin-top: auto;
+		white-space: nowrap;
+	}
+
+	/* On a phone the QR code is on the very screen that would need to scan it. */
+	@media (max-width: 48rem) {
+		.channels :global(.qr),
+		.scan-hint {
+			display: none;
+		}
+	}
+</style>

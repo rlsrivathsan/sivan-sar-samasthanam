@@ -29,7 +29,7 @@ export const posters = [
 		title: 'Maha Kumbabishekam Invitation',
 		titleTa: 'மஹா கும்பாபிஷேக அழைப்பிதழ்',
 		image: kumbabishekam,
-		alt: 'Maha Kumbabishekam invitation — Thursday 11 February 2027, 9:00 to 10:15 AM, Sri Sivan SAR Samasthanam, Thiruvenkadu',
+		alt: 'Maha Kumbabishekam invitation — Thursday 11 February 2027, 9:00 AM, Sri Sivan SAR Samasthanam, Thiruvenkadu',
 	},
 	{
 		id: 'kainkaryams',

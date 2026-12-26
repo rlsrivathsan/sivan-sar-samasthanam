@@ -199,6 +199,169 @@
 	color: #fff;
 }
 
+/* Videos in a story: always full width, whatever their shape (WhatsApp videos are often portrait). */
+.story-video {
+	grid-column: 1 / -1;
+	width: 100%;
+	max-height: 80vh;
+	border-radius: 0.6rem;
+	background: #000;
+}
+
+/* "Our seva so far" (top of /stories/) */
+.seva-stats,
+.seva-ongoing {
+	text-align: center;
+	padding-block: 0; /* inside the page, not full-width bands like the site's other sections */
+	margin-bottom: 2.5rem;
+}
+
+.seva-stats h2,
+.seva-ongoing h2,
+.updates-h {
+	font-size: clamp(1.6rem, 4vw, 2.1rem);
+	margin: 0.2rem 0 1.25rem;
+}
+
+.stat-grid,
+.ongoing-grid {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: grid;
+	gap: 1rem;
+}
+
+.stat-grid {
+	/* Flex rather than grid so a short last row sits in the centre. */
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+.stat-grid li {
+	flex: 1 1 14rem;
+	max-width: 22rem;
+	padding: 1.4rem 1rem;
+	border-radius: var(--radius);
+	background: linear-gradient(160deg, var(--maroon-deep), var(--maroon));
+	color: #f7ecdb;
+	box-shadow: var(--shadow);
+}
+
+.stat-num {
+	margin: 0 0 0.35rem;
+	font-family: var(--font-display);
+	font-size: clamp(2rem, 6vw, 2.6rem);
+	line-height: 1.1;
+	color: var(--gold-soft);
+	font-variant-numeric: tabular-nums; /* digits keep their width while counting */
+}
+
+.stat-unit {
+	font-size: 0.6em;
+}
+
+.stat-label {
+	margin: 0;
+	font-size: 0.95rem;
+}
+
+.stat-label-ta {
+	margin: 0.3rem 0 0;
+	font-family: var(--font-ta);
+	font-size: 0.9rem;
+	color: #ead9bd;
+}
+
+.stat-asof {
+	margin: 0.9rem 0 0;
+	font-size: 0.85rem;
+	color: var(--muted);
+}
+
+.ongoing-grid {
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.ongoing-grid li {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: #fff;
+	border: 1px solid var(--cream-deep);
+	border-top: 3px solid var(--gold);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+/* With a photo, the gold line sits under the photo instead. */
+.ongoing-grid li:has(img) {
+	border-top-width: 1px;
+	border-top-color: var(--cream-deep);
+}
+
+.ongoing-grid img {
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-bottom: 3px solid var(--gold);
+}
+
+.ongoing-grid .body {
+	padding: 1rem 1rem 1.1rem;
+}
+
+.ongoing-grid h3 {
+	margin: 0 0 0.25rem;
+	font-size: 1.2rem;
+}
+
+.ongoing-grid p {
+	margin: 0;
+	font-size: 0.92rem;
+	color: var(--muted);
+}
+
+.updates-h {
+	text-align: center;
+}
+
+/* Phones: two figures per row keeps the panel short. */
+@media (max-width: 30rem) {
+	.stat-grid {
+		gap: 0.6rem;
+	}
+
+	.stat-grid li {
+		flex-basis: calc(50% - 0.3rem);
+		padding: 1rem 0.6rem;
+	}
+
+	.stat-label {
+		font-size: 0.85rem;
+	}
+
+	/* Photo beside the text, so the cards stay short. */
+	.ongoing-grid li {
+		flex-direction: row;
+		text-align: left;
+	}
+
+	.ongoing-grid img {
+		flex: 0 0 6.5rem;
+		width: 6.5rem;
+		aspect-ratio: 1;
+		border-bottom: 0;
+		border-right: 3px solid var(--gold);
+	}
+
+	.ongoing-grid .body {
+		align-self: center;
+		padding: 0.75rem 0.9rem;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.story-card {
 		transition: none;

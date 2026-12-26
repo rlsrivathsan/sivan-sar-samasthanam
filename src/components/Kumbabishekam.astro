@@ -1,7 +1,7 @@
 ---
 /**
  * Maha Kumbabishekam invitation: poster, muhurtham details (the live countdown is in the hero),
- * add-to-calendar, directions and a contribution call-to-action.
+ * add-to-calendar, directions, a contribution call-to-action and the visitor guide link.
  */
 import Icon from './Icon.astro';
 import PosterCard from './PosterCard.astro';
@@ -73,6 +73,18 @@ const invite = `🙏 ${k.titleTa} — ${site.nameTa}, ${site.placeTa}\n${k.dateL
 				<a class="btn btn-outline" href={site.mapsUrl} target="_blank" rel="noopener"><Icon name="map" /> Directions</a>
 			</div>
 		</div>
+	</div>
+
+	<div class="wrap">
+		<aside class="guide" aria-labelledby="guide-h">
+			<div>
+				<h3 id="guide-h">Plan your visit</h3>
+				<p>Invitation and programme, seva opportunities, accommodation requests and nearby temples, all in one place.</p>
+			</div>
+			<a class="btn btn-gold" href={k.guideUrl} target="_blank" rel="noopener">
+				Invitation, Seva &amp; Accommodation<span class="visually-hidden"> (opens in a new tab)</span>
+			</a>
+		</aside>
 	</div>
 </section>
 
@@ -187,7 +199,39 @@ const invite = `🙏 ${k.titleTa} — ${site.nameTa}, ${site.placeTa}\n${k.dateL
 		font-size: 0.88rem;
 	}
 
+	/* Visitor guide */
+	.guide {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.25rem 2rem;
+		margin-top: clamp(2rem, 5vw, 3rem);
+		padding: 1.5rem 1.75rem;
+		border-radius: var(--radius);
+		background: linear-gradient(160deg, var(--maroon-deep), var(--maroon));
+		box-shadow: var(--shadow);
+		color: #f7ecdb;
+	}
+
+	.guide h3 {
+		margin: 0 0 0.25rem;
+		font-size: 1.4rem;
+		color: #fff;
+	}
+
+	.guide p {
+		margin: 0;
+	}
+
+	.guide .btn {
+		flex: none;
+	}
+
 	@media (max-width: 52rem) {
+		.guide {
+			flex-direction: column;
+			text-align: center;
+		}
 		.grid {
 			grid-template-columns: 1fr;
 		}

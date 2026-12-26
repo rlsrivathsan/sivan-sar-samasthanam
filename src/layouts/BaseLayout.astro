@@ -54,6 +54,7 @@ const jsonLd = {
 			telephone: site.phones.map((p) => `+${p}`),
 			address: addressLd,
 			hasMap: site.mapsUrl,
+			sameAs: [site.social.instagram, site.social.facebook, site.social.youtube],
 		},
 		{
 			'@type': 'Event',

@@ -6,6 +6,8 @@
  *   /stories/                         list (?page=N)
  *   /stories/<slug>/                  one update
  *   /stories/photo/<slug>/<n>.jpg     photo n (n-sm.jpg = thumbnail)
+ *   /stories/video/<slug>/<n>.mp4     video n as uploaded (.webm for WebM; <n>.jpg / <n>-sm.jpg = its preview)
+ *   /stories/ongoing/<n>.jpg          photo of ongoing kainkaryam n (from seva-numbers.txt)
  *   /stories/?format=json             latest updates for the home page teaser
  *   /stories/sitemap.xml              update URLs for search engines
  *
@@ -30,6 +32,26 @@ if (isset($_GET['photo'])) {
 	sss_send_photo($u, $n, ($_GET['sm'] ?? '') !== '' ? 'thumb' : 'full');
 }
 
+/* ---------------------------------------------------------------- videos */
+if (isset($_GET['video'])) {
+	$u = sss_find_update((string) $_GET['video']);
+	$n = (int) ($_GET['n'] ?? 0) - 1;
+	if (!$u || !isset($u['videos'][$n])) {
+		http_response_code(404);
+		exit;
+	}
+	if (($_GET['as'] ?? '') === 'jpg') {
+		sss_send_image(sss_media_path($u, $u['videos'][$n]['poster']), ($_GET['sm'] ?? '') !== '' ? 'thumb' : 'full');
+	}
+	sss_send_video($u, $n);
+}
+
+/* ------------------------------------------------- ongoing kainkaryam photos */
+if (isset($_GET['ongoing'])) {
+	$item = sss_numbers()['ongoing'][(int) $_GET['ongoing'] - 1] ?? null;
+	sss_send_image($item[2] ?? '', 'thumb');
+}
+
 /* ------------------------------------------------------- home page teaser */
 if (($_GET['format'] ?? '') === 'json') {
 	$limit = max(1, min(12, (int) ($_GET['limit'] ?? 3)));
@@ -41,8 +63,9 @@ if (($_GET['format'] ?? '') === 'json') {
 			'lang' => $u['lang'],
 			'date' => sss_date($u['date']),
 			'excerpt' => sss_excerpt($u['caption'], 120),
-			'thumb' => $u['photos'] ? sss_photo_url($u, 0, true) : null,
+			'thumb' => sss_cover_url($u, true),
 			'alt' => $u['title'],
+			'tag' => $u['videos'] ? 'Video' : null,
 		];
 	}
 	header('Content-Type: application/json; charset=utf-8');
@@ -97,12 +120,14 @@ function not_found(): never
 /** One update card (also mirrored in the home page teaser script). */
 function card(array $u): string
 {
-	$img = $u['photos']
-		? '<img src="' . e(sss_photo_url($u, 0, true)) . '" alt="' . e($u['title']) . '" loading="lazy" width="640" height="480">'
+	$cover = sss_cover_url($u, true);
+	$img = $cover !== null
+		? '<img src="' . e($cover) . '" alt="' . e($u['title']) . '" loading="lazy" width="640" height="480">'
 		: '<span class="noimg" aria-hidden="true">ॐ</span>';
 	$excerpt = sss_excerpt($u['caption']);
 	return '<a class="story-card" href="/stories/' . e($u['slug']) . '/">' . $img
 		. '<span class="body"><span class="story-meta">'
+		. ($u['videos'] ? '<span class="story-tag">Video</span>' : '')
 		. '<time datetime="' . e($u['date']) . '">' . e(sss_date($u['date'])) . '</time></span>'
 		. '<h2 lang="' . $u['lang'] . '">' . e($u['title']) . '</h2>'
 		. ($excerpt !== '' ? '<p lang="' . sss_lang($excerpt) . '">' . e($excerpt) . '</p>' : '')
@@ -115,13 +140,28 @@ if (isset($_GET['s'])) {
 	if (!$u) not_found();
 
 	$url = "{$site['url']}/stories/{$u['slug']}/";
+	// Photos and videos together, in file-name order, as the volunteer arranged them.
+	$media = [];
+	foreach ($u['photos'] as $i => $f) $media[] = [$f, 'photo', $i];
+	foreach ($u['videos'] as $i => $v) $media[] = [$v['file'], 'video', $i];
+	usort($media, fn($a, $b) => strnatcasecmp($a[0], $b[0]));
+
 	$photos = '';
-	foreach ($u['photos'] as $i => $_) {
+	foreach ($media as $pos => [, $kind, $i]) {
+		if ($kind === 'video') {
+			$poster = sss_poster_url($u, $i);
+			// Without a preview picture, "#t=0.1" makes iPhones show the first frame instead of a black box.
+			$photos .= '<video class="story-video" controls playsinline preload="metadata"'
+				. ($poster !== null ? ' poster="' . e($poster) . '"' : '')
+				. ' src="' . e(sss_video_url($u, $i) . ($poster === null ? '#t=0.1' : '')) . '"'
+				. ' aria-label="' . e($u['title']) . ' — video ' . ($i + 1) . '"></video>';
+			continue;
+		}
 		$full = sss_photo_url($u, $i);
 		$photos .= '<a href="' . e($full) . '" data-lightbox data-title="' . e($u['title'])
 			. '" data-alt="' . e($u['title']) . '" data-file="' . e($u['slug'] . '-' . ($i + 1) . '.jpg') . '" data-share-url="' . e($url) . '">'
-			. '<img src="' . e($i === 0 ? $full : sss_photo_url($u, $i, true)) . '" alt="' . e($u['title']) . '"'
-			. ($i ? ' loading="lazy"' : '') . '></a>';
+			. '<img src="' . e($pos === 0 ? $full : sss_photo_url($u, $i, true)) . '" alt="' . e($u['title']) . '"'
+			. ($pos ? ' loading="lazy"' : '') . '></a>';
 	}
 
 	$share = "🙏 {$u['title']}\n{$site['name']}, {$site['place']}\n$url";
@@ -136,6 +176,18 @@ if (isset($_GET['s'])) {
 		'dateModified' => date('Y-m-d', $u['updated']),
 		'inLanguage' => $u['lang'],
 		'image' => array_map(fn($i) => $site['url'] . sss_photo_url($u, $i), array_keys($u['photos'])),
+		// Google lists a video only when it has a thumbnail.
+		'video' => array_values(array_filter(array_map(function ($i) use ($u, $site) {
+			$thumb = sss_poster_url($u, $i) ?? sss_cover_url($u);
+			return $thumb === null ? null : [
+				'@type' => 'VideoObject',
+				'name' => $u['title'],
+				'description' => sss_excerpt($u['caption'] !== '' ? $u['caption'] : $u['title'], 155),
+				'thumbnailUrl' => $site['url'] . $thumb,
+				'uploadDate' => $u['date'],
+				'contentUrl' => $site['url'] . sss_video_url($u, $i),
+			];
+		}, array_keys($u['videos'])))),
 		'author' => ['@type' => 'Organization', 'name' => $site['name'], 'url' => $site['url']],
 		'publisher' => ['@type' => 'Organization', 'name' => $site['name'], 'url' => $site['url']],
 		'mainEntityOfPage' => $url,
@@ -152,7 +204,7 @@ if (isset($_GET['s'])) {
 		. '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>';
 
 	$desc = sss_excerpt($u['caption'] !== '' ? $u['caption'] : $u['title'], 155);
-	render("{$u['title']} — {$site['name']}", $desc, "/stories/{$u['slug']}/", $u['photos'] ? sss_photo_url($u, 0) : null, $html);
+	render("{$u['title']} — {$site['name']}", $desc, "/stories/{$u['slug']}/", sss_cover_url($u), $html);
 }
 
 /* --------------------------------------------------------------- list */
@@ -167,10 +219,56 @@ if ($pages > 1) {
 	$pager = '<nav class="pager" aria-label="Pages">' . $pager . '</nav>';
 }
 
+/** "Our seva so far" figures and ongoing kainkaryams (first page only), from seva-numbers.txt. */
+function numbers_panel(): string
+{
+	['stats' => $stats, 'ongoing' => $ongoing, 'asOf' => $asOf] = sss_numbers();
+	$out = '';
+	if ($stats) {
+		$tiles = '';
+		foreach ($stats as [$from, $to, $suffix, $label, $labelTa]) {
+			// The final figure is in the HTML (search engines, no-JS); the count-up only animates it.
+			$num = '<span data-count="' . $from . '">' . sss_num($from) . '</span>'
+				. ($to !== null ? '–<span data-count="' . $to . '">' . sss_num($to) . '</span>' : '')
+				. ($suffix !== '' ? (ctype_punct($suffix) ? '' : ' ') . '<span class="stat-unit">' . e($suffix) . '</span>' : '');
+			$tiles .= '<li><p class="stat-num">' . $num . '</p>'
+				. '<p class="stat-label" lang="' . sss_lang($label) . '">' . e($label) . '</p>'
+				. ($labelTa !== '' ? '<p class="stat-label-ta" lang="ta">' . e($labelTa) . '</p>' : '')
+				. '</li>';
+		}
+		$out .= '<section class="seva-stats" aria-labelledby="seva-stats-h">'
+			. '<span class="kicker" lang="ta">இதுவரை செய்த சேவை</span>'
+			. '<h2 id="seva-stats-h">Our seva so far</h2>'
+			. '<ul class="stat-grid">' . $tiles . '</ul>'
+			. '<p class="stat-asof">Figures as of ' . date('F Y', $asOf) . '</p>'
+			. '</section>';
+	}
+	if ($ongoing) {
+		$cards = '';
+		foreach ($ongoing as $i => [$name, $text, $photo]) {
+			// ?v= changes when the photo is replaced, so browsers do not keep showing the old one.
+			$img = $photo !== null
+				? '<img src="/stories/ongoing/' . ($i + 1) . '.jpg?v=' . filemtime($photo) . '" alt="' . e($name) . '" loading="lazy" width="640" height="480">'
+				: '';
+			$cards .= '<li>' . $img . '<div class="body"><h3 lang="' . sss_lang($name) . '">' . e($name) . '</h3>'
+				. ($text !== '' ? '<p lang="' . sss_lang($text) . '">' . e($text) . '</p>' : '') . '</div></li>';
+		}
+		$out .= '<section class="seva-ongoing" aria-labelledby="seva-ongoing-h">'
+			. '<h2 id="seva-ongoing-h">Ongoing kainkaryams</h2>'
+			. '<ul class="ongoing-grid">' . $cards . '</ul>'
+			. '</section>';
+	}
+	return $out;
+}
+
+$panel = $page === 1 ? numbers_panel() : '';
+
 $html = '<div class="wrap">'
 	. '<header class="stories-head"><span class="kicker" lang="ta">சேவை செய்திகள்</span>'
 	. '<h1>Seva updates</h1>'
 	. '<p>Photos and news from the kainkaryams of ' . e($site['name']) . ', ' . e($site['place']) . '.</p></header>'
+	. $panel
+	. ($panel !== '' && $items ? '<h2 class="updates-h">Latest updates</h2>' : '')
 	. ($items
 		? '<div class="story-grid">' . implode('', array_map('card', $items)) . '</div>'
 		: '<p class="stories-empty">New updates will appear here soon.<br><a href="/#kainkaryams">See the kainkaryams you can take part in</a></p>')

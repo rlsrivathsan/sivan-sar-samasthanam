@@ -1,0 +1,40 @@
+---
+/**
+ * QR code drawn as inline SVG at build time: sharp at any size, no image request,
+ * and always in step with the link it encodes.
+ */
+import QRCode from 'qrcode';
+
+interface Props {
+	url: string;
+	/** Accessible name, e.g. "QR code to join our WhatsApp group". */
+	label: string;
+}
+
+const { url, label } = Astro.props;
+
+// Maroon on white keeps strong contrast for phone cameras; margin 2 is the quiet zone.
+const svg = await QRCode.toString(url, {
+	type: 'svg',
+	errorCorrectionLevel: 'M',
+	margin: 2,
+	color: { dark: '#4a1212', light: '#ffffff' },
+});
+---
+
+<div class="qr" role="img" aria-label={label} set:html={svg} />
+
+<style>
+	.qr {
+		width: 100%;
+		max-width: 11rem;
+		margin-inline: auto;
+		line-height: 0;
+	}
+
+	.qr :global(svg) {
+		width: 100%;
+		height: auto;
+		border-radius: 0.5rem;
+	}
+</style>

@@ -7,10 +7,14 @@
  *   seva-updates/                         (next to public_html, so re-uploading the website never touches it)
  *     2026-12-10 Kudil at Keezhaiyur/     one folder per update: date, then a title (Tamil or English)
  *       photo1.jpg, photo2.jpg …          JPG, PNG or WebP; the first one (by name) is the cover
+ *       video1.mp4 (+ video1.jpg)          MP4 or WebM, played as uploaded; a same-named image is its preview
  *       caption.txt                        optional: a few lines about the seva
+ *     seva-numbers.txt                    the "Our seva so far" figures on /stories/ (see SSS_NUMBERS_DEFAULT)
+ *     _ongoing-photos/                    photos for the ongoing kainkaryams named in seva-numbers.txt
  *
  * A folder whose name starts with "_" is hidden (a draft). Delete the folder to remove the update.
  * Photos are resized (and their location data removed) on first view and cached in seva-updates/.cache.
+ * Videos cannot be converted on shared hosting, so they are streamed as uploaded (with byte ranges for seeking).
  *
  * Plain PHP 8 with the GD extension, both standard on Hostinger shared hosting.
  */
@@ -20,6 +24,8 @@ const SSS_PHOTO_EDGE = 1600; // px, long edge of full-size photos
 const SSS_THUMB_EDGE = 640;  // px, long edge of card thumbnails
 const SSS_PER_PAGE   = 12;
 const SSS_IMAGE_EXT  = ['jpg', 'jpeg', 'png', 'webp'];
+/** Formats every current browser plays. iPhone .mov files are often HEVC, which Chrome and Android cannot play. */
+const SSS_VIDEO_TYPES = ['mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm'];
 
 date_default_timezone_set('Asia/Kolkata'); // dates are in IST
 // Never print PHP notices into pages or photos (they would corrupt the JPEG); they still go to the error log.
@@ -43,7 +49,11 @@ function sss_updates_dir(): string
 
 	foreach ([dirname(sss_docroot()) . '/seva-updates', sss_docroot() . '/seva-updates'] as $c) {
 		if ((is_dir($c) || @mkdir($c, 0755, true)) && is_writable($c)) {
-			if (!is_file("$c/HOW-TO-ADD-UPDATES.txt")) @file_put_contents("$c/HOW-TO-ADD-UPDATES.txt", SSS_HOWTO);
+			// Kept in step with this code, so volunteers always read the current instructions.
+			if (@file_get_contents("$c/HOW-TO-ADD-UPDATES.txt") !== SSS_HOWTO) @file_put_contents("$c/HOW-TO-ADD-UPDATES.txt", SSS_HOWTO);
+			// Volunteers edit this one, so it is only created, never overwritten.
+			if (!is_file("$c/seva-numbers.txt")) @file_put_contents("$c/seva-numbers.txt", SSS_NUMBERS_DEFAULT);
+			if (!is_dir("$c/_ongoing-photos")) @mkdir("$c/_ongoing-photos", 0755);
 			// Inside the web root, originals must only be reachable through stories/index.php.
 			if (str_starts_with($c, sss_docroot() . '/') && !is_file("$c/.htaccess")) {
 				@file_put_contents("$c/.htaccess", "Require all denied\n");
@@ -68,6 +78,12 @@ HOW TO ADD A SEVA UPDATE
    The first photo by name is the cover, so name it 1.jpg (or 01.jpg) if you want to choose it.
    iPhone photos: set Settings > Camera > Formats > Most Compatible, so they are saved as JPG.
 
+   Videos: upload MP4 files into the same folder. Photos and videos are shown in name order.
+   Videos received on WhatsApp are already MP4 and play everywhere. Videos straight from an
+   iPhone camera (.MOV) often do not play on Android: send them through WhatsApp first and use that copy.
+   Keep each video short (under 3 minutes, under 50 MB).
+   Optional preview picture: a photo with the same name as the video (video1.mp4 + video1.jpg).
+
 3. Optional: add a file named caption.txt with a few lines about the seva (Tamil or English).
    Leave a blank line between paragraphs.
 
@@ -76,6 +92,35 @@ The update appears on the website at once, at /stories/ and on the home page.
 To hide an update without deleting it, add _ to the start of the folder name (e.g. _2026-12-10 ...).
 To remove an update, delete its folder.
 Do not touch the .cache folder: it holds resized copies of the photos and rebuilds itself.
+
+The numbers at the top of the Seva updates page are in seva-numbers.txt (in this folder).
+Open it with the File Manager editor, change the figures, and save.
+Photos for the ongoing kainkaryams go in the _ongoing-photos folder; seva-numbers.txt explains how.
+TXT;
+
+/** First version of seva-numbers.txt. Edited by volunteers afterwards, so the live figures are in that file. */
+const SSS_NUMBERS_DEFAULT = <<<'TXT'
+# Numbers shown at the top of the Seva updates page (/stories/).
+# Edit this file in Hostinger File Manager and save: the page changes at once.
+#
+# A figure, one per line:      number | English label | Tamil label (optional)
+#   A range is fine (50-70), and so is a word after the number (50-70 crore, 2 lakh, 500+).
+# An ongoing kainkaryam, one per line, with no number at the start:      name | one short line about it | photo (optional)
+#   The photo is a file name in the _ongoing-photos folder next to this file, e.g.
+#   Radha Kalyanam | 3 conducted so far | radha-kalyanam.jpg
+# Lines starting with # are notes and are not shown. Delete a line to remove it from the page.
+
+681 | Temples given sheds
+1500 | Temples restored, with shrines for Pillayar, Murugan, Shiva, Nandi and the Balipeedam
+700 | Temples whose nandavanam (flower garden) is maintained
+620 | Temples supplied with kolam powder (kola maavu)
+150 | Temples given oil
+50-70 crore | Native seeds planted on Parvathamalai: real seeds, not seed balls
+
+Karthigai Somavara pooja | Performed on the Mondays of Karthigai month
+Radha Kalyanam | 3 conducted so far
+Vastra dhanam | Vastram (cloth) for the deities of temples with limited means
+
 TXT;
 
 /** Site settings, generated by the Astro build (stories/config.json). */
@@ -111,17 +156,30 @@ function sss_updates(): array
 
 		[$date, $title] = sss_parse_folder($folder, (int) filemtime("$root/$folder"));
 		$photos = [];
+		$videos = [];
 		$caption = '';
 		$updated = (int) filemtime("$root/$folder");
 		foreach (scandir("$root/$folder") ?: [] as $f) {
 			if ($f[0] === '.' || !is_file("$root/$folder/$f")) continue;
 			$ext = strtolower(pathinfo($f, PATHINFO_EXTENSION));
 			if (in_array($ext, SSS_IMAGE_EXT, true)) $photos[] = $f;
+			elseif (isset(SSS_VIDEO_TYPES[$ext])) $videos[] = $f;
 			elseif ($ext === 'txt' && $caption === '') $caption = trim((string) file_get_contents("$root/$folder/$f"));
 			$updated = max($updated, (int) filemtime("$root/$folder/$f"));
 		}
-		if (!$photos && $caption === '') continue; // an empty folder is not an update yet
+		if (!$photos && !$videos && $caption === '') continue; // an empty folder is not an update yet
 		natcasesort($photos);
+		natcasesort($videos);
+
+		// A photo named like a video (clip.mp4 + clip.jpg) is that video's preview, not a gallery photo.
+		$byName = [];
+		foreach ($photos as $k => $p) $byName[strtolower(pathinfo($p, PATHINFO_FILENAME))] ??= $k;
+		$clips = [];
+		foreach ($videos as $v) {
+			$k = $byName[strtolower(pathinfo($v, PATHINFO_FILENAME))] ?? null;
+			$clips[] = ['file' => $v, 'poster' => $k !== null ? $photos[$k] : null];
+			if ($k !== null) unset($photos[$k]);
+		}
 
 		$list[] = [
 			'folder' => $folder,
@@ -130,6 +188,7 @@ function sss_updates(): array
 			'date' => $date,
 			'caption' => $caption,
 			'photos' => array_values($photos),
+			'videos' => $clips,
 			'updated' => $updated,
 		];
 	}
@@ -179,8 +238,18 @@ function sss_find_update(string $slug): ?array
  */
 function sss_send_photo(array $u, int $n, string $size): never
 {
-	$file = $u['photos'][$n] ?? null;
-	$src = $file !== null ? sss_updates_dir() . '/' . $u['folder'] . '/' . $file : '';
+	sss_send_image(sss_media_path($u, $u['photos'][$n] ?? null), $size);
+}
+
+/** Absolute path of a file in an update's folder, or '' when there is none. */
+function sss_media_path(array $u, ?string $file): string
+{
+	return $file !== null ? sss_updates_dir() . '/' . $u['folder'] . '/' . $file : '';
+}
+
+/** Send image $src resized to $size ('full' or 'thumb') from the cache, creating it on first use. */
+function sss_send_image(string $src, string $size): never
+{
 	if ($src === '' || !is_file($src)) {
 		http_response_code(404);
 		exit;
@@ -240,6 +309,150 @@ function sss_resize(string $src, int $edge, string $dest): bool
 function sss_photo_url(array $u, int $n, bool $thumb = false): string
 {
 	return '/stories/photo/' . $u['slug'] . '/' . ($n + 1) . ($thumb ? '-sm' : '') . '.jpg';
+}
+
+/* ------------------------------------------------------------------ videos */
+
+/** Public URL of video $n of an update; the extension follows the uploaded file (mp4 or webm). */
+function sss_video_url(array $u, int $n): string
+{
+	$ext = strtolower(pathinfo($u['videos'][$n]['file'], PATHINFO_EXTENSION)) === 'webm' ? 'webm' : 'mp4';
+	return '/stories/video/' . $u['slug'] . '/' . ($n + 1) . '.' . $ext;
+}
+
+/** Preview picture of video $n, or null when the volunteer did not add one. */
+function sss_poster_url(array $u, int $n, bool $thumb = false): ?string
+{
+	return $u['videos'][$n]['poster'] !== null
+		? '/stories/video/' . $u['slug'] . '/' . ($n + 1) . ($thumb ? '-sm' : '') . '.jpg'
+		: null;
+}
+
+/** Cover picture of an update: the first photo, else the first video preview, else null. */
+function sss_cover_url(array $u, bool $thumb = false): ?string
+{
+	if ($u['photos']) return sss_photo_url($u, 0, $thumb);
+	foreach (array_keys($u['videos']) as $n) {
+		$url = sss_poster_url($u, $n, $thumb);
+		if ($url !== null) return $url;
+	}
+	return null;
+}
+
+/**
+ * Stream video $n as uploaded. Honours a single byte range (RFC 9110), which iPhones
+ * require before they play a video at all and every browser uses for seeking.
+ */
+function sss_send_video(array $u, int $n): never
+{
+	$file = $u['videos'][$n]['file'] ?? null;
+	$src = sss_media_path($u, $file);
+	if ($src === '' || !is_file($src)) {
+		http_response_code(404);
+		exit;
+	}
+	$size = (int) filesize($src);
+	$mtime = (int) filemtime($src);
+	$etag = '"' . md5($src . '|' . $mtime . '|' . $size) . '"';
+
+	@ini_set('zlib.output_compression', '0'); // byte ranges must address the file itself
+	header('Content-Type: ' . SSS_VIDEO_TYPES[strtolower(pathinfo($file, PATHINFO_EXTENSION))]);
+	header('Accept-Ranges: bytes');
+	header('Cache-Control: public, max-age=86400');
+	header('ETag: ' . $etag);
+	header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT');
+	if (trim($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
+		http_response_code(304);
+		exit;
+	}
+
+	$start = 0;
+	$end = $size - 1;
+	$range = $_SERVER['HTTP_RANGE'] ?? '';
+	$ifRange = $_SERVER['HTTP_IF_RANGE'] ?? '';
+	// A malformed or multi-part range is ignored (the whole file is sent), as the RFC allows.
+	if ($range !== '' && ($ifRange === '' || $ifRange === $etag)
+		&& preg_match('/^bytes=(\d*)-(\d*)$/', trim($range), $m) && ($m[1] !== '' || $m[2] !== '')) {
+		if ($m[1] === '') {
+			$start = max(0, $size - (int) $m[2]); // "bytes=-500": the last 500 bytes
+		} else {
+			$start = (int) $m[1];
+			if ($m[2] !== '') $end = min($end, (int) $m[2]);
+		}
+		if ($start >= $size || $start > $end) {
+			http_response_code(416);
+			header("Content-Range: bytes */$size");
+			exit;
+		}
+		http_response_code(206);
+		header("Content-Range: bytes $start-$end/$size");
+	}
+	header('Content-Length: ' . ($end - $start + 1));
+	if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') exit;
+
+	@set_time_limit(0);
+	while (ob_get_level() > 0) ob_end_clean();
+	$fh = fopen($src, 'rb');
+	if ($fh === false) exit;
+	fseek($fh, $start);
+	for ($left = $end - $start + 1; $left > 0 && !feof($fh) && !connection_aborted();) {
+		$chunk = fread($fh, min(1 << 20, $left));
+		if ($chunk === false || $chunk === '') break;
+		echo $chunk;
+		flush();
+		$left -= strlen($chunk);
+	}
+	fclose($fh);
+	exit;
+}
+
+/* ----------------------------------------------------------- seva numbers */
+
+/**
+ * The "Our seva so far" panel, read from seva-updates/seva-numbers.txt.
+ * Returns ['stats' => [[from, to|null, suffix, label, labelTa]…], 'ongoing' => [[name, text, photo path|null]…], 'asOf' => unix time].
+ */
+function sss_numbers(): array
+{
+	$file = sss_updates_dir() . '/seva-numbers.txt';
+	$raw = is_file($file) ? (string) @file_get_contents($file) : '';
+	$stats = $ongoing = [];
+	foreach (preg_split('/\R/u', $raw) as $line) {
+		$line = trim($line);
+		if ($line === '' || $line[0] === '#') continue;
+		$f = array_map('trim', explode('|', $line));
+		// "681", "1,500", "50-70 crore", "500+"
+		if (preg_match('/^(\d[\d,]*)(?:\s*[-–]\s*(\d[\d,]*))?\s*(.*)$/u', $f[0], $m)) {
+			$stats[] = [
+				(int) str_replace(',', '', $m[1]),
+				$m[2] !== '' ? (int) str_replace(',', '', $m[2]) : null,
+				$m[3],
+				$f[1] ?? '',
+				$f[2] ?? '',
+			];
+		} else {
+			$ongoing[] = [$f[0], $f[1] ?? '', sss_ongoing_photo($f[2] ?? '')];
+		}
+	}
+	return ['stats' => $stats, 'ongoing' => $ongoing, 'asOf' => is_file($file) ? (int) filemtime($file) : time()];
+}
+
+/** Path of a photo in _ongoing-photos, or null when the name is empty, not an image or not there. */
+function sss_ongoing_photo(string $name): ?string
+{
+	$name = basename(trim($name)); // a file name only, never a path
+	if ($name === '' || !in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), SSS_IMAGE_EXT, true)) return null;
+	$path = sss_updates_dir() . '/_ongoing-photos/' . $name;
+	return is_file($path) ? $path : null;
+}
+
+/** Indian digit grouping: 1500000 → "15,00,000". */
+function sss_num(int $n): string
+{
+	$s = (string) $n;
+	if (strlen($s) <= 3) return $s;
+	$head = substr($s, 0, -3);
+	return ltrim(strrev(chunk_split(strrev($head), 2, ',')), ',') . ',' . substr($s, -3);
 }
 
 /* ------------------------------------------------------------------ helpers */

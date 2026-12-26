@@ -4,6 +4,7 @@
  * Shared by the home page and the server-rendered story pages.
  */
 import Icon from './Icon.astro';
+import BrandIcon from './BrandIcon.astro';
 import { site, formatPhone, telLink, waLink, messages } from '../data/site';
 ---
 
@@ -31,6 +32,15 @@ import { site, formatPhone, telLink, waLink, messages } from '../data/site';
 			<ul>
 				<li><a href={site.mapsUrl} target="_blank" rel="noopener"><Icon name="map" /> Find us on Google Maps</a></li>
 				<li><a href="/kumbabishekam.ics"><Icon name="calendar" /> Kumbabishekam in your calendar</a></li>
+			</ul>
+		</div>
+		<div>
+			<p class="f-head">Follow</p>
+			<ul>
+				<li><a href={site.social.whatsappGroup} target="_blank" rel="noopener"><BrandIcon name="whatsapp" /> WhatsApp group</a></li>
+				<li><a href={site.social.instagram} target="_blank" rel="noopener"><BrandIcon name="instagram" /> Instagram</a></li>
+				<li><a href={site.social.facebook} target="_blank" rel="noopener"><BrandIcon name="facebook" /> Facebook</a></li>
+				<li><a href={site.social.youtube} target="_blank" rel="noopener"><BrandIcon name="youtube" /> YouTube</a></li>
 			</ul>
 		</div>
 	</div>
